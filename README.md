@@ -138,7 +138,13 @@ Workflows live in `.github/workflows/`:
 Signing secrets and keys:
 
 - `CRX_PRIVATE_KEY`: PEM private key used by `crx3` to sign the Chrome `.crx`. The local copy lives at `.keys/playstash.pem` and is gitignored. The public key fixes the extension ID, so keep this key stable across releases. Losing it means a new extension ID.
-- `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`: add-on API credentials from addons.mozilla.org. When present, the release workflow runs `pnpm sign:xpi` with `--channel unlisted` and uploads the AMO-signed `.xpi`. Without them, the release uploads an unsigned `.xpi` and emits a workflow warning. After adding the secrets, re-run the release workflow against the tag: `gh workflow run release.yml --ref v1.0.1`.
+- `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`: add-on API credentials from addons.mozilla.org. When present, the release workflow runs `pnpm sign:xpi` with `--channel unlisted` and uploads the AMO-signed `.xpi`. Without them, the release uploads an unsigned `.xpi` and emits a workflow warning. Add them and re-run a release with:
+
+  ```bash
+  gh secret set AMO_JWT_ISSUER -R herfnem/playstash
+  gh secret set AMO_JWT_SECRET -R herfnem/playstash
+  gh workflow run release.yml --ref v1.0.1
+  ```
 
 `pages.yml` deploys `docs/` to GitHub Pages on pushes to `main` that touch `docs/`, or by manual dispatch.
 
