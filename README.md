@@ -26,12 +26,15 @@ A local-first YouTube playlist manager for Chrome and Firefox. Save videos and p
 
 ## Install
 
-Prebuilt archives are attached to [GitHub Releases](https://github.com/herfnem/playstash/releases/latest):
+Prebuilt packages are attached to [GitHub Releases](https://github.com/herfnem/playstash/releases/latest):
 
-- [Chrome / Chromium archive](https://github.com/herfnem/playstash/releases/download/v1.0.0/playstash-1.0.0-chrome.zip)
-- [Firefox 140+ archive](https://github.com/herfnem/playstash/releases/download/v1.0.0/playstash-1.0.0-firefox.zip)
-
-For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3/` and `.output/firefox-mv2/`, and `pnpm zip` writes archives to `.output/` (release copies are also placed in `release/`, which is gitignored).
+- Chrome / Chromium:
+  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-chrome.zip) (recommended)
+  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-chrome.crx)
+- Firefox 140+:
+  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
+  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-firefox.zip)
+For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3/` and `.output/firefox-mv2/`. `pnpm zip` builds both browsers, packs the Chrome `.crx` with the CRX3 key, and creates the Firefox `.xpi` in `.output/`.
 
 ### Chrome / Chromium
 
@@ -41,16 +44,18 @@ For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3
 4. Click **Load unpacked** and select the unzipped folder (or `.output/chrome-mv3` from a local build).
 5. Pin Playstash to the toolbar. Open a YouTube video and use either the toolbar popup or the orange button in the video's action row.
 
+The signed `.crx` is packed and signed with Playstash's own CRX3 key (extension ID `jjhkmbpgdhbikbdmbolbgapakdeeecok`). It is not a Chrome Web Store package, so Chrome may block direct installs on Windows and macOS, and self-hosted CRX installs usually need enterprise policy, Linux preferences, or developer mode. The unpacked archive is the simplest route.
+
 ### Firefox
 
 For development and temporary use:
 
-1. Download the Firefox archive.
+1. Download the Firefox `.xpi` or `.zip`.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on…**.
-4. Select the downloaded Firefox archive, or `manifest.json` inside `.output/firefox-mv2` from a local build.
+4. Select the downloaded `.xpi` or `.zip`, or `manifest.json` inside `.output/firefox-mv2` from a local build.
 
-The Firefox build is unsigned. Installing it permanently in a regular Firefox profile requires signing through addons.mozilla.org. Temporary add-ons stay installed until Firefox restarts.
+A Firefox XPI is only fully signed when it comes from addons.mozilla.org. Release builds are signed automatically when the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets are configured; otherwise the `.xpi` is the unsigned package and works only as a temporary add-on or in Firefox builds that allow unsigned add-ons. Temporary add-ons stay installed until Firefox restarts. Permanent installs need AMO signing (listed or unlisted).
 
 ## Using Playstash
 
@@ -101,7 +106,10 @@ pnpm dev:firefox    # Firefox dev server
 pnpm compile        # TypeScript check
 pnpm test           # Vitest unit tests
 pnpm build          # Production builds for Chrome and Firefox
-pnpm zip            # Zip archives in .output/
+pnpm zip            # Build zips plus signed Chrome CRX and Firefox XPI in .output/
+pnpm pack:crx       # Pack .output/playstash-<version>-chrome.crx from the Chrome zip
+pnpm pack:xpi       # Copy the Firefox zip to .output/playstash-<version>-firefox.xpi
+pnpm sign:xpi       # Sign the XPI through AMO (needs AMO_JWT_ISSUER + AMO_JWT_SECRET)
 ```
 
 The lockfile is `pnpm-lock.yaml`. There is no `package-lock.json`; install and upgrade dependencies with pnpm.
@@ -125,16 +133,22 @@ python3 -m http.server 4173 -d docs   # preview at http://localhost:4173
 Workflows live in `.github/workflows/`:
 
 - `ci.yml`: runs on pushes to `main`, pull requests, and manual dispatch. It installs with `pnpm install --frozen-lockfile`, then runs `pnpm compile`, `pnpm test`, and `pnpm build`.
-- `release.yml`: runs on `v*` tags. It checks the tag against `package.json`, runs typecheck and tests, builds archives with `pnpm zip`, and publishes a GitHub Release with the Chrome, Firefox, and sources archives attached.
-- `pages.yml`: deploys `docs/` to GitHub Pages on pushes to `main` that touch `docs/`, or by manual dispatch.
+- `release.yml`: runs on `v*` tags or manual dispatch. It checks the tag against `package.json`, runs typecheck and tests, builds zips with `pnpm zip`, packs and signs the Chrome `.crx`, signs the Firefox `.xpi` through AMO when credentials are configured, and publishes a GitHub Release with CRX, XPI, and ZIP assets.
+
+Signing secrets and keys:
+
+- `CRX_PRIVATE_KEY`: PEM private key used by `crx3` to sign the Chrome `.crx`. The local copy lives at `.keys/playstash.pem` and is gitignored. The public key fixes the extension ID, so keep this key stable across releases. Losing it means a new extension ID.
+- `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`: add-on API credentials from addons.mozilla.org. When present, the release workflow runs `pnpm sign:xpi` with `--channel unlisted` and uploads the AMO-signed `.xpi`. Without them, the release uploads an unsigned `.xpi` and emits a workflow warning. After adding the secrets, re-run the release workflow against the tag: `gh workflow run release.yml --ref v1.0.1`.
+
+`pages.yml` deploys `docs/` to GitHub Pages on pushes to `main` that touch `docs/`, or by manual dispatch.
 
 To cut a release:
 
 ```bash
-# bump "version" in package.json, update download links in docs/index.html and README
-git tag v1.0.0
+# bump "version" in package.json, update versioned download links in README.md and docs/index.html
+git tag v1.0.1
 git push origin main
-git push origin v1.0.0
+git push origin v1.0.1
 ```
 
 ### Project layout
@@ -157,6 +171,7 @@ public/
   icon/                              Extension icons
   rules/youtube-origin.json          Chrome DNR header rule
 docs/                                GitHub Pages landing page, fonts, and screenshots
+scripts/                             CRX packing, XPI packaging, and AMO signing helpers
 .github/workflows/                   CI, tag release, and Pages deployment
 tests/                               Vitest suites for parsing, schema, backup, formatting
 ```
@@ -167,3 +182,7 @@ tests/                               Vitest suites for parsing, schema, backup, 
 - Playlist imports are capped at 1,000 videos per playlist, and a playlist can hold up to 2,000 videos locally.
 - YouTube's public endpoints and page markup are not a stable API. If YouTube changes its layout or request rules, the selectors and import logic may need an update.
 - Everything is stored in the current browser profile. Clearing extension data removes the library unless you exported a backup.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

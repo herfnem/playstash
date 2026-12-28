@@ -1,7 +1,8 @@
 {
   "name": "playstash",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "A local-first YouTube playlist manager for Chrome and Firefox. No account required.",
   "packageManager": "pnpm@12.23.0",
@@ -11,9 +12,12 @@
     "build": "pnpm run build:chrome && pnpm run build:firefox",
     "build:chrome": "wxt build -b chrome",
     "build:firefox": "wxt build -b firefox",
-    "zip": "pnpm run zip:chrome && pnpm run zip:firefox",
+    "zip": "pnpm run zip:chrome && pnpm run zip:firefox && pnpm run pack:crx && pnpm run pack:xpi",
     "zip:chrome": "wxt zip -b chrome",
     "zip:firefox": "wxt zip -b firefox",
+    "pack:crx": "node scripts/pack-crx.mjs",
+    "pack:xpi": "node scripts/pack-xpi.mjs",
+    "sign:xpi": "node scripts/sign-xpi.mjs",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "postinstall": "wxt prepare"
@@ -32,10 +36,12 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@wxt-dev/module-react": "^1.2.2",
+    "crx3": "2.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
+    "web-ext": "10.10.0",
     "wxt": "^0.21.5"
   }
 }

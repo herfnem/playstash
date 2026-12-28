@@ -1,6 +1,9 @@
 node_modules
 .output
 .wxt
+.keys
 release
 *.zip
+*.crx
+*.xpi
 .DS_Store

@@ -1529,8 +1529,23 @@ a {
 }
 
 .browser-actions .btn-primary:focus-visible,
+.artifact-note a:focus-visible,
 .install-foot a:focus-visible {
   outline-color: var(--on-ink);
+}
+
+.artifact-note {
+  margin: 14px 0 0;
+  color: var(--on-ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.artifact-note a {
+  color: var(--on-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .install-foot {

@@ -10,7 +10,6 @@ export default defineConfig({
     name: 'Playstash',
     short_name: 'Playstash',
     description: 'A local-first YouTube playlist manager. Save videos and public playlists without an account.',
-    version: '1.0.0',
     permissions: [
       'storage',
       'activeTab',

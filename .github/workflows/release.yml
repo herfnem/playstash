@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,9 +15,12 @@ concurrency:
 
 jobs:
   release:
-    name: Build archives and publish GitHub Release
+    name: Build signed archives and publish GitHub Release
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -47,14 +51,35 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Build and zip Chrome and Firefox extensions
+      - name: Write CRX signing key
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          if [ -z "$CRX_PRIVATE_KEY" ]; then
+            echo "CRX_PRIVATE_KEY secret is not set" >&2
+            exit 1
+          fi
+          mkdir -p .keys
+          printf '%s' "$CRX_PRIVATE_KEY" > .keys/playstash.pem
+          chmod 600 .keys/playstash.pem
+
+      - name: Build zips, signed CRX, and XPI
         run: pnpm zip
+
+      - name: Sign Firefox XPI with AMO
+        if: env.AMO_JWT_ISSUER != '' && env.AMO_JWT_SECRET != ''
+        run: pnpm sign:xpi
+
+      - name: Warn about unsigned Firefox XPI
+        if: env.AMO_JWT_ISSUER == '' || env.AMO_JWT_SECRET == ''
+        run: echo "::warning::AMO_JWT_ISSUER / AMO_JWT_SECRET are not set. The Firefox XPI is unsigned until AMO signing secrets are added."
 
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: |
+            .output/playstash-*-chrome.crx
             .output/playstash-*-chrome.zip
+            .output/playstash-*-firefox.xpi
             .output/playstash-*-firefox.zip
-            .output/playstash-*-sources.zip

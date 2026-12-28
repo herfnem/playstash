@@ -445,8 +445,8 @@
             <div class="install-head">
               <h2 id="install-title" class="section-title">Up and running in under a minute.</h2>
               <p>
-                Grab the build for your browser, unzip it, and load it locally. No store account needed. Version 1.0.0, built from
-                the source on GitHub.
+                Grab the build for your browser and load it locally. No store account needed. Version 1.0.1, free and open source
+                under the MIT license.
               </p>
             </div>
 
@@ -483,14 +483,19 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.0.0/playstash-1.0.0-chrome.zip"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-chrome.zip"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
-                    Download for Chrome
+                    Download .zip
                   </a>
                   <a class="btn btn-inverse-ghost" href="https://github.com/herfnem/playstash#install" rel="noopener">Setup guide</a>
                 </div>
+                <p class="artifact-note">
+                  Also available:
+                  <a href="https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-chrome.crx" rel="noopener">signed .crx</a>
+                  for policy-managed or advanced installs.
+                </p>
               </article>
 
               <article class="browser-card" aria-labelledby="install-firefox">
@@ -500,7 +505,7 @@
                 </div>
                 <ol class="install-steps">
                   <li>
-                    <span class="step-text">Download the Firefox archive and keep the zip handy.</span>
+                    <span class="step-text">Download the Firefox .xpi and keep the file handy.</span>
                   </li>
                   <li>
                     <span class="step-text">
@@ -521,7 +526,7 @@
                     </span>
                   </li>
                   <li>
-                    <span class="step-text">Click Load Temporary Add-on and choose the downloaded zip or its manifest.json.</span>
+                    <span class="step-text">Click Load Temporary Add-on and choose the downloaded .xpi file.</span>
                   </li>
                   <li>
                     <span class="step-text">Open a YouTube video or public playlist page to see Playstash.</span>
@@ -530,21 +535,27 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.0.0/playstash-1.0.0-firefox.zip"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-firefox.xpi"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
-                    Download for Firefox
+                    Download .xpi
                   </a>
                   <a class="btn btn-inverse-ghost" href="https://github.com/herfnem/playstash#install" rel="noopener">Setup guide</a>
                 </div>
+                <p class="artifact-note">
+                  Or download the
+                  <a href="https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-firefox.zip" rel="noopener">.zip archive</a>.
+                </p>
               </article>
             </div>
 
             <div class="install-foot">
               <p>
-                Firefox builds are unsigned: temporary add-ons reset when Firefox restarts, and a permanent install needs signing
-                through addons.mozilla.org. Chrome loads as an unpacked developer extension.
+                Firefox builds are signed through addons.mozilla.org when AMO credentials are configured for the release workflow.
+                Otherwise the .xpi is unsigned and only works as a temporary add-on; permanent installs need AMO signing. Chrome's
+                .crx is signed with Playstash's project key, but self-hosted CRX installs may need enterprise policy, Linux
+                preferences, or developer mode. The unpacked .zip is the simplest route.
               </p>
               <p>
                 Prefer to build from source? Run <code>pnpm install</code> then <code>pnpm zip</code>. Full notes live in the
@@ -632,14 +643,15 @@
             </details>
             <details class="faq-item">
               <summary>
-                Why is the Firefox build unsigned?
+                Does the Firefox build need signing?
                 <span class="faq-icon" aria-hidden="true">
                   <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
                 </span>
               </summary>
               <p class="faq-answer">
-                The archive is built straight from source. Load it temporarily through about:debugging, or sign it through
-                addons.mozilla.org for a permanent install. Chrome loads it unpacked in developer mode.
+                Firefox requires addons.mozilla.org signatures for permanent installs. Release XPI files are signed through AMO
+                when the release signing secrets are configured; otherwise the XPI is unsigned and only loads as a temporary
+                add-on. The Chrome CRX is signed with Playstash's own CRX3 key, and the unpacked zip needs no signature.
               </p>
             </details>
             <details class="faq-item">
@@ -707,6 +719,7 @@
               <li><a href="https://github.com/herfnem/playstash" rel="noopener">GitHub</a></li>
               <li><a href="https://github.com/herfnem/playstash/releases" rel="noopener">Releases</a></li>
               <li><a href="https://github.com/herfnem/playstash#readme" rel="noopener">README</a></li>
+              <li><a href="https://github.com/herfnem/playstash/blob/main/LICENSE" rel="noopener">MIT License</a></li>
               <li><a href="https://github.com/herfnem/playstash/issues" rel="noopener">Issues</a></li>
             </ul>
           </nav>
@@ -715,7 +728,7 @@
         <div class="footer-bottom">
           <span>© <span id="year">2026</span> Playstash</span>
           <span>Not affiliated with YouTube or Google.</span>
-          <span>Built with WXT, React, Tailwind CSS and pnpm.</span>
+          <span>MIT licensed · Built with WXT, React, Tailwind CSS and pnpm.</span>
         </div>
       </div>
     </footer>
