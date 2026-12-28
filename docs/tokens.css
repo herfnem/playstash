@@ -1,0 +1,141 @@
+/* Playstash landing tokens · shared with the extension palette */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Variable";
+  src: url("fonts/geist-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono Variable";
+  src: url("fonts/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --canvas: #f3eee4;
+  --surface: #fffdf8;
+  --surface-warm: #faf5eb;
+  --sunken: #ebe4d7;
+  --ink: #1a1713;
+  --ink-soft: #3c362f;
+  --muted: #675e51;
+  --line: #ddd5c6;
+  --line-strong: #8f8472;
+  --brand: #c73612;
+  --brand-hover: #a62a0c;
+  --brand-ink: #fff9f0;
+  --brand-soft: #f8e1d7;
+  --mint: #c9ef7c;
+  --mint-ink: #1a280b;
+  --focus: #1f56d6;
+  --on-ink: #fbf5ea;
+  --on-ink-muted: #bdb5a8;
+  --dot: rgba(26, 23, 19, 0.13);
+
+  --accent-marigold: #f4cf6e;
+  --accent-sky: #bed9f4;
+  --accent-plum: #7c5ce5;
+  --accent-cobalt: #3d54df;
+  --accent-navy: #23275c;
+  --accent-coral: #ff855e;
+
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-display: clamp(2.9rem, 6.2vw, 5rem);
+  --text-section: clamp(2.15rem, 4.6vw, 3.85rem);
+  --text-card: clamp(1.35rem, 1.8vw, 1.65rem);
+  --text-figure: 0.75rem;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+  --sp-28: 112px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-2xl: 38px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 0 rgba(26, 23, 19, 0.04), 0 10px 22px -18px rgba(26, 23, 19, 0.28);
+  --shadow-card: 0 18px 40px -28px rgba(26, 23, 19, 0.4), 0 1px 0 rgba(26, 23, 19, 0.04);
+  --shadow-pop: 0 34px 70px -30px rgba(26, 23, 19, 0.5), 0 2px 0 rgba(26, 23, 19, 0.05);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 520ms;
+  --dur-ticker: 36s;
+}
+
+.theme-dark {
+  color-scheme: dark;
+
+  --canvas: #13110e;
+  --surface: #1c1915;
+  --surface-warm: #211d18;
+  --sunken: #27231d;
+  --ink: #f5efe4;
+  --ink-soft: #d7cfc1;
+  --muted: #a69c8c;
+  --line: #332e27;
+  --line-strong: #726658;
+  --brand: #ff6a3d;
+  --brand-hover: #ff855e;
+  --brand-ink: #1f0d06;
+  --brand-soft: #3a241b;
+  --mint: #c9ef7c;
+  --mint-ink: #17230a;
+  --focus: #92b6ff;
+  --on-ink: #1b1611;
+  --on-ink-muted: #5b5146;
+  --dot: rgba(245, 239, 228, 0.11);
+
+  --accent-marigold: #f4cf6e;
+  --accent-sky: #bed9f4;
+  --accent-plum: #9b78f0;
+  --accent-cobalt: #5a70ee;
+  --accent-navy: #313677;
+  --accent-coral: #ff855e;
+
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.25), 0 12px 24px -18px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 22px 44px -28px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-pop: 0 36px 74px -30px rgba(0, 0, 0, 0.85), 0 2px 0 rgba(255, 255, 255, 0.04);
+}

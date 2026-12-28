@@ -1,0 +1,317 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus: var(--focus);
+  --color-on-ink: var(--on-ink);
+
+  --shadow-card: 0 1px 0 rgba(26, 23, 19, 0.03), 0 16px 32px -24px rgba(26, 23, 19, 0.28);
+  --shadow-pop: 0 28px 60px -24px rgba(26, 23, 19, 0.42), 0 2px 0 rgba(26, 23, 19, 0.04);
+  --shadow-lift: 0 10px 22px -14px rgba(26, 23, 19, 0.35);
+
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f3eee4;
+  --surface: #fffdf8;
+  --sunken: #ebe4d7;
+  --ink: #1a1713;
+  --ink-soft: #3c362f;
+  --muted: #675e51;
+  --line: #ddd5c6;
+  --line-strong: #8f8472;
+  --brand: #c73612;
+  --brand-hover: #a62a0c;
+  --brand-ink: #fff9f0;
+  --brand-soft: #f8e1d7;
+  --mint: #c9ef7c;
+  --mint-ink: #1a280b;
+  --danger: #b3261a;
+  --danger-ink: #fffaf4;
+  --danger-soft: #f6dfd9;
+  --focus: #1f56d6;
+  --on-ink: #fbf5ea;
+  --overlay: rgba(26, 23, 19, 0.56);
+  --dot: rgba(26, 23, 19, 0.13);
+}
+
+.theme-dark {
+  color-scheme: dark;
+  --canvas: #13110e;
+  --surface: #1c1915;
+  --sunken: #27231d;
+  --ink: #f5efe4;
+  --ink-soft: #d7cfc1;
+  --muted: #a69c8c;
+  --line: #332e27;
+  --line-strong: #726658;
+  --brand: #ff6a3d;
+  --brand-hover: #ff855e;
+  --brand-ink: #1f0d06;
+  --brand-soft: rgba(255, 106, 61, 0.14);
+  --mint: #c9ef7c;
+  --mint-ink: #17230a;
+  --danger: #ff8a78;
+  --danger-ink: #260907;
+  --danger-soft: rgba(255, 138, 120, 0.13);
+  --focus: #92b6ff;
+  --on-ink: #1b1611;
+  --overlay: rgba(0, 0, 0, 0.66);
+  --dot: rgba(245, 239, 228, 0.11);
+}
+
+@layer base {
+  html {
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 0;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-ink);
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Inside YouTube's shadow root, rem follows YouTube's 10px root font-size. Pin Tailwind's scale to px. */
+.playstash-scale {
+  font-size: 16px;
+  line-height: 1.5;
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+  --text-6xl: 60px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
+  --container-xs: 320px;
+  --container-sm: 384px;
+  --container-md: 448px;
+  --container-lg: 512px;
+  --container-xl: 576px;
+  --container-2xl: 672px;
+}
+
+dialog {
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: var(--overlay);
+}
+
+dialog[open] {
+  animation: pop-in 0.24s var(--ease-snap) both;
+}
+
+dialog[open]::backdrop {
+  animation: fade-in 0.18s ease-out both;
+}
+
+.animate-rise {
+  animation: rise-in 0.42s var(--ease-snap) both;
+}
+
+.animate-pop {
+  animation: pop-in 0.24s var(--ease-snap) both;
+}
+
+.animate-toast {
+  animation: toast-in 0.26s var(--ease-snap) both;
+}
+
+.animate-soft-pulse {
+  animation: soft-pulse 1.6s ease-in-out infinite;
+}
+
+.animate-fade {
+  animation: fade-in 0.2s ease-out both;
+}
+
+.animate-sheet {
+  animation: sheet-in 0.28s var(--ease-snap) both;
+}
+
+.cover-grid {
+  background-image: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
