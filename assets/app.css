@@ -231,6 +231,17 @@
 }
 
 /* Inside YouTube's shadow root, rem follows YouTube's 10px root font-size. Pin Tailwind's scale to px. */
+.playstash-scale input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.playstash-scale input[type="number"]::-webkit-outer-spin-button,
+.playstash-scale input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .playstash-scale {
   font-size: 16px;
   line-height: 1.5;

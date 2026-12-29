@@ -20,6 +20,7 @@ import { NewPlaylistInlineForm, PlaylistSaveList, VideoPreviewCard } from '../..
 import { ToastProvider, useToast } from '../../components/toast';
 import { Button, FormError, Spinner } from '../../components/ui';
 import { cx, errorMessage } from '../../lib/cx';
+import { PlayerTab } from './player-panel';
 import { formatRelativeTime, formatTotalDuration, pluralize, stripYoutubeSuffix } from '../../lib/format';
 import {
   addVideo,
@@ -29,6 +30,7 @@ import {
 import { importPlaylistFromYouTube, openLibraryTab, resolveVideo } from '../../lib/messages';
 import { THEME_STORAGE_KEY, type Theme } from '../../lib/theme';
 import { useLibrary } from '../../lib/use-library';
+import { usePlayerToolsEnabled } from '../../lib/use-player-tools-enabled';
 import type { ImportedPlaylist, Playlist, Video } from '../../lib/types';
 import {
   buildQueueUrl,
@@ -642,13 +644,18 @@ function LibraryTab({
 function Panel() {
   const { library, loading: libraryLoading, error: libraryError } = useLibrary();
   const toast = useToast();
+  const { enabled: playerToolsEnabled } = usePlayerToolsEnabled();
 
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<'save' | 'library'>('save');
+  const [tab, setTab] = useState<'save' | 'library' | 'player'>('save');
   const [href, setHref] = useState(() => location.href);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!playerToolsEnabled && tab === 'player') setTab('save');
+  }, [playerToolsEnabled, tab]);
 
   useEffect(() => {
     const handleOpen = () => {
@@ -825,12 +832,37 @@ function Panel() {
             </span>
             {tab === 'library' ? <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ink" aria-hidden="true" /> : null}
           </button>
+          {playerToolsEnabled ? (
+            <button
+              type="button"
+              role="tab"
+              id="playstash-tab-player"
+              aria-selected={tab === 'player'}
+              aria-controls="playstash-tabpanel"
+              onClick={() => setTab('player')}
+              className={cx(
+                'relative px-3 pb-2.5 pt-1.5 text-xs font-semibold transition-colors',
+                tab === 'player' ? 'text-ink' : 'text-muted hover:text-ink',
+              )}
+            >
+              Player
+              {tab === 'player' ? <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-ink" aria-hidden="true" /> : null}
+            </button>
+          ) : null}
         </div>
 
         <div
           role="tabpanel"
           id="playstash-tabpanel"
-          aria-labelledby={tab === 'save' ? 'playstash-tab-save' : 'playstash-tab-library'}
+          aria-labelledby={
+            tab === 'save'
+              ? 'playstash-tab-save'
+              : tab === 'library'
+                ? 'playstash-tab-library'
+                : playerToolsEnabled
+                  ? 'playstash-tab-player'
+                  : 'playstash-tab-save'
+          }
           className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-4"
         >
           {tab === 'save' && context.kind === 'video' ? (
@@ -871,6 +903,8 @@ function Panel() {
               onOpenLibrary={openLibraryAndClosePanel}
             />
           ) : null}
+
+          {tab === 'player' && playerToolsEnabled ? <PlayerTab /> : null}
         </div>
       </aside>
     </div>

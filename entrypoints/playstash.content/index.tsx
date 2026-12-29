@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { browser } from 'wxt/browser';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 import { defineContentScript } from 'wxt/utils/define-content-script';
+import { PLAYER_TOOLS_ENABLED_KEY, pickPlayerElement, sendPlayerToolsEnabled } from '../../lib/player';
 import { THEME_STORAGE_KEY, type Theme } from '../../lib/theme';
 import type { YouTubeContext } from '../../lib/youtube';
 import { parseYouTubeContext } from '../../lib/youtube';
 import ContentApp, { PANEL_OPEN_EVENT } from './app';
+import { PlayerMenuApp } from './player-menu';
 
 const ICON_MARKUP = `
 <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -14,6 +16,66 @@ const ICON_MARKUP = `
   <rect x="3.5" y="9" width="21" height="19.5" rx="6" fill="currentColor"/>
   <path d="M11.3 14.8c0-.9 1-1.5 1.8-1l7 4.1c.8.5.8 1.6 0 2.1l-7 3.9c-.8.4-1.8-.1-1.8-1v-8.1Z" fill="#C73612"/>
 </svg>`;
+
+const RAIL_ICON_MARKUP = `
+<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <defs>
+    <mask id="playstash-rail-play-cutout">
+      <rect width="32" height="32" fill="#fff"/>
+      <path d="M11.3 14.8c0-.9 1-1.5 1.8-1l7 4.1c.8.5.8 1.6 0 2.1l-7 3.9c-.8.4-1.8-.1-1.8-1v-8.1Z" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#playstash-rail-play-cutout)">
+    <rect x="9" y="3.5" width="19.5" height="19.5" rx="6" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="3.5" y="9" width="21" height="19.5" rx="6" fill="currentColor"/>
+  </g>
+</svg>`;
+
+const SHORTS_ACTION_CSS = `
+:host {
+  width: 48px;
+  height: 78px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+button {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ps-rail-bg, rgba(0, 0, 0, 0.05));
+  color: var(--ps-rail-fg, #0f0f0f);
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:hover {
+  background: color-mix(in srgb, var(--ps-rail-bg, rgba(0, 0, 0, 0.05)) 78%, var(--ps-rail-fg, #0f0f0f) 22%);
+}
+button:active { transform: scale(0.96); }
+button:focus-visible { outline: 2px solid #1b6dd8; outline-offset: 2px; }
+svg { width: 24px; height: 24px; display: block; pointer-events: none; }
+.label {
+  margin-top: 4px;
+  color: var(--ps-rail-label, var(--ps-rail-fg, #0f0f0f));
+  font-family: var(--ps-rail-font, Roboto, Arial, sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+`;
 
 const ACTION_BUTTON_CSS = `
 :host { display: inline-flex; align-items: center; align-self: center; flex: 0 0 auto; }
@@ -67,9 +129,9 @@ span {
 }
 `;
 
-function iconNode(): SVGElement {
+function iconNode(markup = ICON_MARKUP): SVGElement {
   const template = document.createElement('template');
-  template.innerHTML = ICON_MARKUP.trim();
+  template.innerHTML = markup.trim();
   return template.content.firstElementChild as SVGElement;
 }
 
@@ -117,6 +179,32 @@ function createFloatingButton(): HTMLElement {
     window.dispatchEvent(new CustomEvent(PANEL_OPEN_EVENT));
   });
   shadow.append(button);
+  return host;
+}
+
+function createShortsActionHost(): HTMLElement {
+  const host = document.createElement('div');
+  host.id = 'playstash-shorts-action-host';
+  const shadow = host.attachShadow({ mode: 'open' });
+  const style = document.createElement('style');
+  style.textContent = SHORTS_ACTION_CSS;
+  shadow.append(style);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Open Playstash');
+  button.title = 'Open Playstash';
+  button.append(iconNode(RAIL_ICON_MARKUP));
+  const label = document.createElement('span');
+  label.className = 'label';
+  label.textContent = 'Playstash';
+  shadow.append(button, label);
+  for (const type of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'wheel'] as const) {
+    button.addEventListener(type, (event) => event.stopPropagation());
+  }
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    window.dispatchEvent(new CustomEvent(PANEL_OPEN_EVENT));
+  });
   return host;
 }
 
@@ -195,11 +283,130 @@ export default defineContentScript({
     });
     ui.mount();
 
+    const menuUi = await createShadowRootUi(ctx, {
+      name: 'playstash-player-menu',
+      position: 'inline',
+      isolateEvents: true,
+      anchor: 'body',
+      append: 'last',
+      css: ':host { position: absolute !important; inset: 0 !important; display: block !important; z-index: 70 !important; pointer-events: none !important; } :host([data-player-tools-disabled="true"]) { display: none !important; }',
+      onMount(container) {
+        container.style.pointerEvents = 'none';
+        for (const type of [
+          'click',
+          'dblclick',
+          'mousedown',
+          'mouseup',
+          'pointerdown',
+          'pointerup',
+          'touchstart',
+          'touchend',
+          'wheel',
+          'contextmenu',
+        ] as const) {
+          container.addEventListener(type, (event) => event.stopPropagation());
+        }
+        const root = createRoot(container);
+        root.render(<PlayerMenuApp />);
+        return root;
+      },
+      onRemove(root) {
+        root?.unmount();
+      },
+    });
+    menuUi.mount();
+
+    let shortsActionHost: HTMLElement | null = null;
+
+    function syncShortsAction() {
+      if (!location.pathname.startsWith('/shorts/')) {
+        shortsActionHost?.remove();
+        shortsActionHost = null;
+        return;
+      }
+      const activePlayer = pickPlayerElement(document, location.pathname);
+      const renderer =
+        activePlayer?.closest<HTMLElement>('ytd-reel-video-renderer') ??
+        document.querySelector<HTMLElement>('ytd-reel-video-renderer');
+      const rail =
+        renderer?.querySelector<HTMLElement>('reel-action-bar-view-model') ??
+        document.querySelector<HTMLElement>('reel-action-bar-view-model');
+      if (!rail) {
+        shortsActionHost?.remove();
+        return;
+      }
+      if (!shortsActionHost) shortsActionHost = createShortsActionHost();
+      const children = [...rail.children];
+      const remix = children.find((el) => el.textContent?.trim() === 'Remix' && el.querySelector('button')) ?? null;
+      const pivot = children.find((el) => el.tagName === 'PIVOT-BUTTON-VIEW-MODEL') ?? null;
+      if (remix) {
+        if (shortsActionHost.previousElementSibling !== remix) remix.after(shortsActionHost);
+      } else if (pivot) {
+        if (shortsActionHost.nextElementSibling !== pivot) rail.insertBefore(shortsActionHost, pivot);
+      } else if (shortsActionHost.parentElement !== rail) {
+        rail.append(shortsActionHost);
+      }
+      const share = children.find((el) => el.textContent?.trim() === 'Share') ?? null;
+      const sampleButton =
+        share?.querySelector<HTMLElement>('button') ?? rail.querySelector<HTMLElement>('button:not([disabled])');
+      if (sampleButton) {
+        const style = getComputedStyle(sampleButton);
+        if (style.backgroundColor) shortsActionHost.style.setProperty('--ps-rail-bg', style.backgroundColor);
+        if (style.color) shortsActionHost.style.setProperty('--ps-rail-fg', style.color);
+      }
+      const sampleLabel =
+        share?.querySelector<HTMLElement>('.ytSpecButtonShapeWithLabelLabel span') ??
+        share?.querySelector<HTMLElement>('.ytSpecButtonShapeWithLabelLabel');
+      if (sampleLabel) {
+        const style = getComputedStyle(sampleLabel);
+        if (style.color) shortsActionHost.style.setProperty('--ps-rail-label', style.color);
+        if (style.fontFamily) shortsActionHost.style.setProperty('--ps-rail-font', style.fontFamily);
+      }
+    }
+
+    function syncMenuHost() {
+      syncShortsAction();
+      const activePlayer = pickPlayerElement(document, location.pathname);
+      if (!activePlayer) return;
+      const mountTarget = activePlayer.closest<HTMLElement>('ytd-reel-video-renderer') ?? activePlayer;
+      if (menuUi.shadowHost.parentElement !== mountTarget) mountTarget.append(menuUi.shadowHost);
+    }
+    syncMenuHost();
+
+    menuUi.shadowHost.setAttribute('data-player-tools-disabled', 'true');
+
+    function applyPlayerToolsEnabled(enabled: boolean) {
+      sendPlayerToolsEnabled(enabled);
+      menuUi.shadowHost.setAttribute('data-player-tools-disabled', enabled ? 'false' : 'true');
+      if (enabled) syncMenuHost();
+    }
+
+    const onStorageChanged: Parameters<typeof browser.storage.onChanged.addListener>[0] = (changes, areaName) => {
+      if (areaName !== 'local') return;
+      const change = changes[PLAYER_TOOLS_ENABLED_KEY];
+      if (change) applyPlayerToolsEnabled(change.newValue === true);
+    };
+    browser.storage.onChanged.addListener(onStorageChanged);
+    browser.storage.local
+      .get(PLAYER_TOOLS_ENABLED_KEY)
+      .then((stored) => applyPlayerToolsEnabled(stored[PLAYER_TOOLS_ENABLED_KEY] === true))
+      .catch(() => applyPlayerToolsEnabled(false));
+
     let actionHost: HTMLElement | null = null;
     let actionKey = '';
     let floatingHost: HTMLElement | null = null;
 
     function sync() {
+      syncMenuHost();
+      if (location.pathname.startsWith('/shorts/')) {
+        actionHost?.remove();
+        actionHost = null;
+        actionKey = '';
+        floatingHost?.remove();
+        return;
+      }
+      shortsActionHost?.remove();
+      shortsActionHost = null;
       const context = parseYouTubeContext(location.href);
       const container = findActionContainer(context);
 
@@ -233,10 +440,14 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       window.removeEventListener('yt-navigate-finish', onNavigate);
       window.removeEventListener('yt-page-data-updated', onNavigate);
+      browser.storage.onChanged.removeListener(onStorageChanged);
       actionHost?.remove();
       floatingHost?.remove();
+      shortsActionHost?.remove();
+      shortsActionHost = null;
     });
     ctx.setInterval(sync, 1200);
+    ctx.setInterval(syncMenuHost, 500);
     ctx.setTimeout(sync, 400);
     sync();
   },

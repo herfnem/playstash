@@ -937,6 +937,115 @@ a {
   grid-column: span 7;
 }
 
+.span-12 {
+  grid-column: span 12;
+}
+
+.bento-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(22px, 3.4vw, 46px);
+  align-items: center;
+}
+
+.player-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 78% 18%, #3c3846 0%, #1b1917 46%, #0f0e0c 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.player-mock-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 11px;
+  background: rgba(18, 17, 15, 0.84);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.35);
+}
+
+.player-mock-bar b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #f8f8f8;
+  color: #111;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.player-mock-bar i {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.player-mock-bar em {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin-left: 3px;
+  border-radius: 999px;
+  background: #ee1414;
+}
+
+.player-mock-bar em::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(14px);
+}
+
+.player-mock-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.player-mock-row span {
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.player-mock-row span.on {
+  border-color: transparent;
+  background: #ff6a3d;
+  color: #1f0d06;
+}
+
+.bento-player h3 {
+  max-width: 16ch;
+}
+
+.bento-player p {
+  max-width: 38rem;
+}
+
 .bento-card h3 {
   margin: 0;
   color: var(--ink);
@@ -1852,8 +1961,13 @@ a {
   .bento-card,
   .span-5,
   .span-6,
-  .span-7 {
+  .span-7,
+  .span-12 {
     grid-column: 1 / -1;
+  }
+
+  .bento-player {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bento-local h3 {

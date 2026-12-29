@@ -3,6 +3,7 @@ import { browser } from 'wxt/browser';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Wordmark } from '../../components/logo';
 import { PlaylistCover } from '../../components/playlist-cover';
+import { PlayerToolsToggle } from '../../components/player-tools-toggle';
 import { NewPlaylistInlineForm, PlaylistSaveList, VideoPreviewCard } from '../../components/save-controls';
 import { ThemeToggle } from '../../components/theme-toggle';
 import { ToastProvider, useToast } from '../../components/toast';
@@ -327,6 +328,10 @@ function Popup() {
           </>
         )}
       </div>
+
+      <footer className="shrink-0 border-t border-line bg-surface px-4 py-2.5">
+        <PlayerToolsToggle />
+      </footer>
     </div>
   );
 }
