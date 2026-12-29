@@ -30,11 +30,11 @@ A local-first YouTube playlist manager for Chrome and Firefox. Save videos and p
 Prebuilt packages are attached to [GitHub Releases](https://github.com/herfnem/playstash/releases/latest):
 
 - Chrome / Chromium:
-  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-chrome.zip) (recommended)
-  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-chrome.crx)
+  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-chrome.zip) (recommended)
+  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-chrome.crx)
 - Firefox 140+:
-  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
-  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.0.1/playstash-1.0.1-firefox.zip)
+  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
+  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-firefox.zip)
 For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3/` and `.output/firefox-mv2/`. `pnpm zip` builds both browsers, packs the Chrome `.crx` with the CRX3 key, and creates the Firefox `.xpi` in `.output/`.
 
 ### Chrome / Chromium
@@ -150,7 +150,7 @@ Signing secrets and keys:
   ```bash
   gh secret set AMO_JWT_ISSUER -R herfnem/playstash
   gh secret set AMO_JWT_SECRET -R herfnem/playstash
-  gh workflow run release.yml --ref v1.0.1
+  gh workflow run release.yml --ref v1.1.0
   ```
 
 `pages.yml` deploys `docs/` to GitHub Pages on pushes to `main` that touch `docs/`, or by manual dispatch.
@@ -159,9 +159,9 @@ To cut a release:
 
 ```bash
 # bump "version" in package.json, update versioned download links in README.md and docs/index.html
-git tag v1.0.1
+git tag v1.1.0
 git push origin main
-git push origin v1.0.1
+git push origin v1.1.0
 ```
 
 ### Project layout
