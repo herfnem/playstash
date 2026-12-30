@@ -16,6 +16,7 @@ import { browser } from 'wxt/browser';
 import { useEffect, useRef, useState } from 'react';
 import { LogoMark } from '../../components/logo';
 import { PlaylistCover } from '../../components/playlist-cover';
+import { PlayerToolsToggle } from '../../components/player-tools-toggle';
 import { NewPlaylistInlineForm, PlaylistSaveList, VideoPreviewCard } from '../../components/save-controls';
 import { ToastProvider, useToast } from '../../components/toast';
 import { Button, FormError, Spinner } from '../../components/ui';
@@ -641,7 +642,7 @@ function LibraryTab({
   );
 }
 
-function Panel() {
+function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: boolean }) {
   const { library, loading: libraryLoading, error: libraryError } = useLibrary();
   const toast = useToast();
   const { enabled: playerToolsEnabled } = usePlayerToolsEnabled();
@@ -906,12 +907,24 @@ function Panel() {
 
           {tab === 'player' && playerToolsEnabled ? <PlayerTab /> : null}
         </div>
+
+        {showPlayerToolsToggle ? (
+          <footer className="shrink-0 border-t border-line bg-surface px-4 py-2.5">
+            <PlayerToolsToggle />
+          </footer>
+        ) : null}
       </aside>
     </div>
   );
 }
 
-export default function ContentApp({ initialTheme }: { initialTheme: Theme }) {
+export default function ContentApp({
+  initialTheme,
+  showPlayerToolsToggle = false,
+}: {
+  initialTheme: Theme;
+  showPlayerToolsToggle?: boolean;
+}) {
   const theme = usePanelTheme(initialTheme);
   return (
     <div
@@ -922,7 +935,7 @@ export default function ContentApp({ initialTheme }: { initialTheme: Theme }) {
       data-theme={theme}
     >
       <ToastProvider>
-        <Panel />
+        <Panel showPlayerToolsToggle={showPlayerToolsToggle} />
       </ToastProvider>
     </div>
   );

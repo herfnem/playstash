@@ -1,6 +1,6 @@
 # Playstash
 
-A local-first YouTube playlist manager for Chrome and Firefox. Save videos and public playlists into tidy collections that live in your browser. No account, no sign-in, no cloud.
+A local-first YouTube playlist manager for Chrome and Firefox, plus a Tampermonkey userscript. Save videos and public playlists into tidy collections that live in your browser. No account, no sign-in, no cloud.
 
 [Live site](https://herfnem.github.io/playstash/) · [Releases](https://github.com/herfnem/playstash/releases) · [Issues](https://github.com/herfnem/playstash/issues)
 
@@ -13,7 +13,7 @@ A local-first YouTube playlist manager for Chrome and Firefox. Save videos and p
 - **Build a local library.** Create, rename, delete, and color-code playlists with cover collages that adapt to 0, 1, 2, 3, or 4+ videos.
 - **Import public YouTube playlists.** Paste a playlist URL or ID and Playstash imports up to 1,000 videos as an editable local copy, keeping the original YouTube title. No OAuth, user API key, or YouTube login is involved.
 - **Play and organize.** Play all or shuffle through YouTube's temporary queue, reorder videos with drag or arrow buttons, filter by title or channel, and undo a removal from the toast.
-- **Tune the player without leaving YouTube.** Player tools are off by default; turn them on with the **Player tools** switch in the toolbar popup. Once enabled, on watch pages and playlists, a repeat button sits in the video control bar just before Play/Pause. Clicking it starts a full-video loop from 0 to the video length, with the A-B bar on screen and its switch on. A **Player tools** button sits beside the captions and settings buttons with speed, quality, frame, focus, and picture-in-picture controls. Edit the A-B Start/End bar for shorter loops, lock video quality across videos and playlist playback, remember playback speed, flip or rotate the frame, dim the page, and hide distractions with Focus mode. The same player buttons appear in the Shorts controls on hover, and settings carry across Shorts swipes. The **Player** tab in the Playstash panel mirrors the same controls.
+- **Tune the player without leaving YouTube.** Player tools are off by default; turn them on with the **Player tools** switch in the toolbar popup, or in the panel footer for the Tampermonkey userscript. Once enabled, on watch pages and playlists, a repeat button sits in the video control bar just before Play/Pause. Clicking it starts a full-video loop from 0 to the video length, with the A-B bar on screen and its switch on. A **Player tools** button sits beside the captions and settings buttons with speed, quality, frame, focus, and picture-in-picture controls. Edit the A-B Start/End bar for shorter loops, lock video quality across videos and playlist playback, remember playback speed, flip or rotate the frame, dim the page, and hide distractions with Focus mode. The same player buttons appear in the Shorts controls on hover, and settings carry across Shorts swipes. The **Player** tab in the Playstash panel mirrors the same controls.
 - **Back up everything.** Export the whole library as JSON and restore it later.
 - **Works in light and dark themes.** The theme syncs across the popup, library tab, and in-page YouTube panel.
 
@@ -30,12 +30,14 @@ A local-first YouTube playlist manager for Chrome and Firefox. Save videos and p
 Prebuilt packages are attached to [GitHub Releases](https://github.com/herfnem/playstash/releases/latest):
 
 - Chrome / Chromium:
-  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-chrome.zip) (recommended)
-  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-chrome.crx)
+  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-chrome.zip) (recommended)
+  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-chrome.crx)
 - Firefox 140+:
-  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
-  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-firefox.zip)
-For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3/` and `.output/firefox-mv2/`. `pnpm zip` builds both browsers, packs the Chrome `.crx` with the CRX3 key, and creates the Firefox `.xpi` in `.output/`.
+  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
+  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-firefox.zip)
+- Tampermonkey userscript:
+  - [Userscript](https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0.user.js)
+For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3/` and `.output/firefox-mv2/`, and the userscript to `dist/playstash.user.js`. `pnpm zip` builds both browsers, packs the Chrome `.crx` with the CRX3 key, creates the Firefox `.xpi`, and copies the userscript into `.output/`.
 
 ### Chrome / Chromium
 
@@ -58,6 +60,16 @@ For development and temporary use:
 
 A Firefox XPI is only fully signed when it comes from addons.mozilla.org. Release builds are signed automatically when the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets are configured; otherwise the `.xpi` is the unsigned package and works only as a temporary add-on or in Firefox builds that allow unsigned add-ons. Temporary add-ons stay installed until Firefox restarts. Permanent installs need AMO signing (listed or unlisted).
 
+### Tampermonkey userscript
+
+The same YouTube panel, player tools, playlist library, imports, and backups also ship as a single userscript.
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/) (or another userscript manager with `@grant none` support).
+2. Open the `.user.js` file from the latest release, or run `pnpm build:userscript` and install `dist/playstash.user.js`.
+3. Reload YouTube. The orange Playstash button and floating fallback appear on YouTube; the full library opens at `https://www.youtube.com/playstash`.
+
+The userscript keeps its library in YouTube-origin `localStorage` and runs in page context with no extra permissions. The toolbar popup is replaced by the in-page panel and its **Player tools** switch.
+
 ## Using Playstash
 
 - **Toolbar popup:** Shows the current YouTube video and your playlists. Click a playlist row to save or remove the video. Use **New playlist** to create one and save the current video to it in the same step.
@@ -65,7 +77,7 @@ A Firefox XPI is only fully signed when it comes from addons.mozilla.org. Releas
 - **A-B loop:** Click the repeat icon in YouTube's control bar, just before Play/Pause. It shows the A-B bar on the video, sets Start to `0`, End to the full video length, and turns the red switch on. Edit `Start:` and `End:` in minutes and seconds to loop a shorter range. Clicking the repeat icon again hides the bar and stops the loop. For quick marking, Player tools can set A or B to the current time and also carries the whole-video **Loop this video** switch. The bar follows YouTube's controls and hides when they auto-hide.
 - **Player tools:** Click the sliders icon in YouTube's control bar, just left of Settings. It opens a compact menu over the player with A-B loop, speed, quality, frame, loop, dim, focus, and picture-in-picture controls. Player settings persist across videos and playlist playback; the A-B loop resets when the video changes.
 - **Shorts:** With Player tools enabled, hover a Short to reveal its controls. The repeat button and Player tools button sit on the left, before and after the Play/Pause and volume controls. Quality lock, speed, loop, flip/rotate, dim, focus, picture-in-picture, and the A-B bar all work on Shorts. Swiping to another Short keeps the saved settings, resets the A-B loop, and hides its bar until you open it again.
-- **Player tools switch:** Open the Playstash toolbar popup and use the **Player tools** switch in the footer. It is off by default. Turning it off removes the loop and sliders buttons, hides the A-B bar, hides the Player tab in the side panel, restores playback speed and auto quality, and clears frame, dim, and focus changes.
+- **Player tools switch:** Open the Playstash toolbar popup (or the userscript panel footer) and use the **Player tools** switch. It is off by default. Turning it off removes the loop and sliders buttons, hides the A-B bar, hides the Player tab in the side panel, restores playback speed and auto quality, and clears frame, dim, and focus changes.
 - **Full library tab:** Click **Library** in the popup or the arrow button in the panel header. This is where you can edit playlists, reorder videos, filter, delete, and manage backups.
 - **Importing a playlist:** A YouTube watch link is treated as a video. Use a `youtube.com/playlist?list=…` link (or a playlist ID starting with `PL`, `OLAK5uy_`, etc.) in **Import**.
 - **Play all / Shuffle:** Playstash opens YouTube's `watch_videos` link, which queues up to 50 videos in a temporary playlist. Shuffle mixes the full playlist before selecting up to 50.
@@ -112,8 +124,9 @@ pnpm dev            # Chrome dev server
 pnpm dev:firefox    # Firefox dev server
 pnpm compile        # TypeScript check
 pnpm test           # Vitest unit tests
-pnpm build          # Production builds for Chrome and Firefox
-pnpm zip            # Build zips plus signed Chrome CRX and Firefox XPI in .output/
+pnpm build          # Production builds for Chrome, Firefox, and Tampermonkey
+pnpm build:userscript  # Build dist/playstash.user.js and .output/playstash-<version>.user.js
+pnpm zip            # Build zips plus signed Chrome CRX, Firefox XPI, and userscript in .output/
 pnpm pack:crx       # Pack .output/playstash-<version>-chrome.crx from the Chrome zip
 pnpm pack:xpi       # Copy the Firefox zip to .output/playstash-<version>-firefox.xpi
 pnpm sign:xpi       # Sign the XPI through AMO (needs AMO_JWT_ISSUER + AMO_JWT_SECRET)
@@ -150,7 +163,7 @@ Signing secrets and keys:
   ```bash
   gh secret set AMO_JWT_ISSUER -R herfnem/playstash
   gh secret set AMO_JWT_SECRET -R herfnem/playstash
-  gh workflow run release.yml --ref v1.1.0
+  gh workflow run release.yml --ref v1.2.0
   ```
 
 `pages.yml` deploys `docs/` to GitHub Pages on pushes to `main` that touch `docs/`, or by manual dispatch.
@@ -159,9 +172,9 @@ To cut a release:
 
 ```bash
 # bump "version" in package.json, update versioned download links in README.md and docs/index.html
-git tag v1.1.0
+git tag v1.2.0
 git push origin main
-git push origin v1.1.0
+git push origin v1.2.0
 ```
 
 ### Project layout
@@ -179,16 +192,23 @@ entrypoints/
   playstash-player.content.ts        MAIN-world player controller, quality lock, A-B bar, control-bar button
 lib/
   youtube.ts                         URL parsing, queue builder, item normalization
+  youtube-service.ts                 Metadata lookup and playlist import
   player.ts                          Player settings, bridge protocol, quality and time helpers
+  player-controller.ts               MAIN-world player tools runtime
   library.ts / use-library.ts        Storage mutations and React subscription
   schema.ts / backup.ts              Validation, limits, JSON backup format
   messages.ts / navigation.ts        Background messaging and tab helpers
   theme.ts                           Shared light/dark preference
+userscript/
+  main.tsx                           Userscript entry for YouTube pages and /playstash
+  browser.ts                         localStorage-backed browser.storage/messaging shim
+  content-ui.tsx                     Shadow-root panel, action buttons, player menu mount
+  library-ui.tsx                     Full library mount at youtube.com/playstash
 public/
   icon/                              Extension icons
   rules/youtube-origin.json          Chrome DNR header rule
 docs/                                GitHub Pages landing page, fonts, and screenshots
-scripts/                             CRX packing, XPI packaging, and AMO signing helpers
+scripts/                             CRX packing, XPI packaging, AMO signing, and userscript build helpers
 .github/workflows/                   CI, tag release, and Pages deployment
 tests/                               Vitest suites for parsing, schema, backup, formatting, player helpers
 ```

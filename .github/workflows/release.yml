@@ -63,7 +63,7 @@ jobs:
           printf '%s' "$CRX_PRIVATE_KEY" > .keys/playstash.pem
           chmod 600 .keys/playstash.pem
 
-      - name: Build zips, signed CRX, and XPI
+      - name: Build zips, signed CRX, XPI, and userscript
         run: pnpm zip
 
       - name: Sign Firefox XPI with AMO
@@ -82,8 +82,11 @@ jobs:
             Chrome `.crx` is packed with CRX3 and signed with the Playstash project key (extension ID `jjhkmbpgdhbikbdmbolbgapakdeeecok`). Chrome may restrict self-hosted CRX installs outside the Web Store; the unpacked `.zip` archive is the simplest route.
 
             Firefox `.xpi` is signed through addons.mozilla.org when the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` secrets are configured for the release workflow. Without those secrets, the `.xpi` is an unsigned package that loads only as a temporary add-on.
+
+            Install the `.user.js` file in Tampermonkey (or another userscript manager) for the same panel, player tools, and library without a browser extension.
           files: |
             .output/playstash-*-chrome.crx
             .output/playstash-*-chrome.zip
             .output/playstash-*-firefox.xpi
             .output/playstash-*-firefox.zip
+            .output/playstash-*.user.js

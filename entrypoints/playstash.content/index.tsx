@@ -179,6 +179,13 @@ function createFloatingButton(): HTMLElement {
     window.dispatchEvent(new CustomEvent(PANEL_OPEN_EVENT));
   });
   shadow.append(button);
+  const syncFullscreen = () => {
+    const fullscreen = document.fullscreenElement ?? (document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement;
+    host.style.display = fullscreen ? 'none' : 'block';
+  };
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('webkitfullscreenchange', syncFullscreen);
+  syncFullscreen();
   return host;
 }
 

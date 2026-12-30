@@ -6,7 +6,7 @@
     <title>Playstash — Keep the good stuff. Skip the feed.</title>
     <meta
       name="description"
-      content="Playstash turns YouTube videos and public playlists into tidy collections that live in your browser. No account, no cloud, no sign-in. Chrome and Firefox."
+      content="Playstash turns YouTube videos and public playlists into tidy collections that live in your browser. No account, no cloud, no sign-in. Chrome, Firefox, and Tampermonkey."
     />
     <meta name="theme-color" content="#f3eee4" />
     <link rel="canonical" href="https://herfnem.github.io/playstash/" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Playstash — Keep the good stuff. Skip the feed." />
     <meta
       property="og:description"
-      content="A local-first YouTube playlist manager for Chrome and Firefox. Save from the page, organize in a tab, sign in to nothing."
+      content="A local-first YouTube playlist manager for Chrome, Firefox, and Tampermonkey. Save from the page, organize in a tab, sign in to nothing."
     />
     <meta property="og:url" content="https://herfnem.github.io/playstash/" />
     <meta property="og:image" content="https://herfnem.github.io/playstash/og-image.png" />
@@ -26,7 +26,7 @@
     <meta name="twitter:title" content="Playstash — Keep the good stuff. Skip the feed." />
     <meta
       name="twitter:description"
-      content="A local-first YouTube playlist manager for Chrome and Firefox. No account, no cloud, no sign-in."
+      content="A local-first YouTube playlist manager for Chrome, Firefox, and Tampermonkey. No account, no cloud, no sign-in."
     />
     <meta name="twitter:image" content="https://herfnem.github.io/playstash/og-image.png" />
 
@@ -178,7 +178,7 @@
             <ul class="hero-facts" aria-label="Highlights">
               <li>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" /></svg>
-                Chrome + Firefox
+                Chrome + Firefox + Tampermonkey
               </li>
               <li>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" /></svg>
@@ -233,6 +233,7 @@
               <span>Covers that fill the frame</span>
               <span>Light + dark</span>
               <span>JSON backup built in</span>
+              <span>Tampermonkey userscript</span>
             </div>
             <div class="ticker-group">
               <span>Save without signing in</span>
@@ -241,6 +242,7 @@
               <span>Covers that fill the frame</span>
               <span>Light + dark</span>
               <span>JSON backup built in</span>
+              <span>Tampermonkey userscript</span>
             </div>
           </div>
         </div>
@@ -340,7 +342,7 @@
               </div>
               <h3>No account. No cloud. No analytics.</h3>
               <p>
-                Playstash lives in your browser's extension storage. Nothing syncs anywhere unless you export a backup yourself.
+                Playstash lives in your browser's local storage. Nothing syncs anywhere unless you export a backup yourself.
               </p>
               <div class="local-points" aria-label="Local-first facts">
                 <span>No login</span>
@@ -361,7 +363,7 @@
               </figure>
               <div class="bento-body">
                 <h3>Follows YouTube into the dark.</h3>
-                <p>Light and dark themes stay in sync across YouTube, the toolbar popup, and the library tab.</p>
+                <p>Light and dark themes stay in sync across YouTube, the toolbar popup, the library, and the userscript.</p>
               </div>
             </article>
 
@@ -413,11 +415,11 @@
               <div class="bento-player-copy">
                 <h3>Loop and player tools right in the controls.</h3>
                 <p>
-                  Player tools are off by default; turn them on with the Player tools switch in the toolbar popup. The repeat
-                  icon then sits before Play/Pause and starts a full-video loop from 0 to the video length, with the A-B
-                  Start/End bar on screen and its switch on. Player tools adds quality lock, remembered speed, flip and rotate,
-                  dimming, Focus mode, and picture-in-picture from the button beside Settings. Both buttons and every setting
-                  also work in Shorts, where settings carry across swipes.
+                  Player tools are off by default; turn them on with the Player tools switch in the toolbar popup or the
+                  userscript panel footer. The repeat icon then sits before Play/Pause and starts a full-video loop from 0 to
+                  the video length, with the A-B Start/End bar on screen and its switch on. Player tools adds quality lock,
+                  remembered speed, flip and rotate, dimming, Focus mode, and picture-in-picture from the button beside Settings.
+                  Both buttons and every setting also work in Shorts, where settings carry across swipes.
                 </p>
               </div>
             </article>
@@ -471,8 +473,8 @@
             <div class="install-head">
               <h2 id="install-title" class="section-title">Up and running in under a minute.</h2>
               <p>
-                Grab the build for your browser and load it locally. No store account needed. Version 1.1.0, free and open source
-                under the MIT license.
+                Grab the build for your browser or userscript manager. No store account needed. Version 1.2.0, free and open
+                source under the MIT license.
               </p>
             </div>
 
@@ -509,7 +511,7 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-chrome.zip"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-chrome.zip"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
@@ -519,7 +521,7 @@
                 </div>
                 <p class="artifact-note">
                   Also available:
-                  <a href="https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-chrome.crx" rel="noopener">signed .crx</a>
+                  <a href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-chrome.crx" rel="noopener">signed .crx</a>
                   for policy-managed or advanced installs.
                 </p>
               </article>
@@ -561,7 +563,7 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-firefox.xpi"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-firefox.xpi"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
@@ -571,7 +573,42 @@
                 </div>
                 <p class="artifact-note">
                   Or download the
-                  <a href="https://github.com/herfnem/playstash/releases/download/v1.1.0/playstash-1.1.0-firefox.zip" rel="noopener">.zip archive</a>.
+                  <a href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-firefox.zip" rel="noopener">.zip archive</a>.
+                </p>
+              </article>
+
+              <article class="browser-card" aria-labelledby="install-userscript">
+                <div class="browser-card-head">
+                  <h3 id="install-userscript">Tampermonkey</h3>
+                  <span class="browser-badge">Userscript</span>
+                </div>
+                <ol class="install-steps">
+                  <li>
+                    <span class="step-text">Install Tampermonkey or another manager that runs <code>@grant none</code> userscripts.</span>
+                  </li>
+                  <li>
+                    <span class="step-text">Download the Playstash <code>.user.js</code> file.</span>
+                  </li>
+                  <li>
+                    <span class="step-text">Open the file in your userscript manager and confirm the install.</span>
+                  </li>
+                  <li>
+                    <span class="step-text">Reload YouTube. The Playstash panel and player tools appear; the full library opens at <code>youtube.com/playstash</code>.</span>
+                  </li>
+                </ol>
+                <div class="browser-actions">
+                  <a
+                    class="btn btn-primary"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0.user.js"
+                    rel="noopener"
+                  >
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
+                    Download .user.js
+                  </a>
+                  <a class="btn btn-inverse-ghost" href="https://github.com/herfnem/playstash#tampermonkey-userscript" rel="noopener">Setup guide</a>
+                </div>
+                <p class="artifact-note">
+                  Single self-contained file. Library data stays in YouTube-origin <code>localStorage</code>.
                 </p>
               </article>
             </div>
@@ -614,8 +651,8 @@
                 </span>
               </summary>
               <p class="faq-answer">
-                No. Playstash never asks you to sign in. It reads public YouTube metadata in the background and keeps your
-                playlists in local extension storage.
+                No. Playstash never asks you to sign in. It reads public YouTube metadata and keeps your playlists in local
+                browser storage.
               </p>
             </details>
             <details class="faq-item">
@@ -665,6 +702,20 @@
                 The content script draws the panel and action-row button on YouTube pages, and the background script reads public
                 playlist metadata. A single static rule removes the extension Origin header for youtube.com/youtubei/* requests.
                 Playstash requests storage, activeTab, and youtube.com access only; no tabs, cookies, or identity permissions.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                Is there a Tampermonkey version?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+                </span>
+              </summary>
+              <p class="faq-answer">
+                Yes. Install the self-contained <code>.user.js</code> file in Tampermonkey or another userscript manager that
+                supports <code>@grant none</code>. It includes the same YouTube panel, action buttons, player tools, full library,
+                playlist imports, and backups. Its library is stored in YouTube-origin <code>localStorage</code>, and the full
+                library opens at <code>youtube.com/playstash</code>.
               </p>
             </details>
             <details class="faq-item">
