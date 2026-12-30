@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { browser } from 'wxt/browser';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 import { defineContentScript } from 'wxt/utils/define-content-script';
+import { installMenuSave } from '../../lib/menu-save';
 import { PLAYER_TOOLS_ENABLED_KEY, pickPlayerElement, sendPlayerToolsEnabled } from '../../lib/player';
 import { THEME_STORAGE_KEY, type Theme } from '../../lib/theme';
 import type { YouTubeContext } from '../../lib/youtube';
@@ -215,6 +216,17 @@ function createShortsActionHost(): HTMLElement {
   return host;
 }
 
+function placeActionHost(container: HTMLElement, host: HTMLElement, kind: YouTubeContext['kind']): void {
+  if (kind === 'video') {
+    const settings = container.querySelector<HTMLElement>('.ytp-settings-button');
+    if (settings?.parentElement === container) {
+      container.insertBefore(host, settings);
+      return;
+    }
+  }
+  container.append(host);
+}
+
 function firstVisible<T extends Element>(selector: string): T | null {
   for (const element of document.querySelectorAll<T>(selector)) {
     if (element.getClientRects().length > 0) return element;
@@ -225,8 +237,8 @@ function firstVisible<T extends Element>(selector: string): T | null {
 function findActionContainer(context: YouTubeContext): HTMLElement | null {
   if (context.kind === 'video') {
     return (
-      firstVisible<HTMLElement>('ytd-watch-flexy ytd-watch-metadata #top-level-buttons-computed') ??
-      firstVisible<HTMLElement>('ytd-watch-metadata #top-level-buttons-computed') ??
+      firstVisible<HTMLElement>('#movie_player .ytp-right-controls-left') ??
+      firstVisible<HTMLElement>('#movie_player .ytp-right-controls') ??
       null
     );
   }
@@ -289,6 +301,7 @@ export default defineContentScript({
       },
     });
     ui.mount();
+    installMenuSave();
 
     const menuUi = await createShadowRootUi(ctx, {
       name: 'playstash-player-menu',
@@ -420,7 +433,7 @@ export default defineContentScript({
       if (container && context.kind !== 'other') {
         const key = context.kind === 'video' ? `video:${context.videoId}` : `playlist:${context.playlistId}`;
         if (actionHost && actionKey === key) {
-          if (actionHost.parentElement !== container) container.append(actionHost);
+          if (actionHost.parentElement !== container) placeActionHost(container, actionHost, context.kind);
           floatingHost?.remove();
           return;
         }
@@ -428,7 +441,7 @@ export default defineContentScript({
         // Watch-page buttons need a leading margin; playlist action wrappers already include trailing spacing.
         actionHost = createActionButton(context.kind, context.kind === 'video');
         actionKey = key;
-        container.append(actionHost);
+        placeActionHost(container, actionHost, context.kind);
         floatingHost?.remove();
         return;
       }

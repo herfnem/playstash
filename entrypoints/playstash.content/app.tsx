@@ -13,11 +13,12 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { browser } from 'wxt/browser';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogoMark } from '../../components/logo';
 import { PlaylistCover } from '../../components/playlist-cover';
 import { PlayerToolsToggle } from '../../components/player-tools-toggle';
 import { NewPlaylistInlineForm, PlaylistSaveList, VideoPreviewCard } from '../../components/save-controls';
+import { ThemeToggle } from '../../components/theme-toggle';
 import { ToastProvider, useToast } from '../../components/toast';
 import { Button, FormError, Spinner } from '../../components/ui';
 import { cx, errorMessage } from '../../lib/cx';
@@ -36,6 +37,7 @@ import type { ImportedPlaylist, Playlist, Video } from '../../lib/types';
 import {
   buildQueueUrl,
   MAX_QUEUE_SIZE,
+  parseVideoId,
   parseYouTubeContext,
   thumbnailUrl,
   watchUrl,
@@ -48,6 +50,7 @@ const SAVE_PREVIEW_LIMIT = 8;
 const videoCache = new Map<string, Video>();
 
 function pageFallbackVideo(videoId: string): Video {
+  if (parseVideoId(location.href) !== videoId) return { videoId, title: 'YouTube video', channel: 'YouTube' };
   const titleEl = document.querySelector(
     'ytd-watch-metadata h1 yt-formatted-string, ytd-watch-metadata h1, ytd-video-primary-info-renderer h1',
   );
@@ -87,7 +90,20 @@ function usePanelTheme(initialTheme: Theme) {
     return () => browser.storage.onChanged.removeListener(listener);
   }, []);
 
-  return theme;
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => {
+      const next: Theme = current === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // The panel and extension storage still update if localStorage is blocked.
+      }
+      void browser.storage.local.set({ [THEME_STORAGE_KEY]: next }).catch(() => undefined);
+      return next;
+    });
+  }, []);
+
+  return { theme, toggleTheme };
 }
 
 function openLibraryAndClose(setOpen: (open: boolean) => void, toast: ReturnType<typeof useToast>, playlistId?: string) {
@@ -642,7 +658,15 @@ function LibraryTab({
   );
 }
 
-function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: boolean }) {
+function Panel({
+  theme,
+  onToggleTheme,
+  showPlayerToolsToggle = false,
+}: {
+  theme: Theme;
+  onToggleTheme: () => void;
+  showPlayerToolsToggle?: boolean;
+}) {
   const { library, loading: libraryLoading, error: libraryError } = useLibrary();
   const toast = useToast();
   const { enabled: playerToolsEnabled } = usePlayerToolsEnabled();
@@ -650,6 +674,7 @@ function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: bool
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'save' | 'library' | 'player'>('save');
   const [href, setHref] = useState(() => location.href);
+  const [targetVideoId, setTargetVideoId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
@@ -659,8 +684,13 @@ function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: bool
   }, [playerToolsEnabled, tab]);
 
   useEffect(() => {
-    const handleOpen = () => {
-      const context = parseYouTubeContext(location.href);
+    const handleOpen = (event: Event) => {
+      const detail = event instanceof CustomEvent ? (event.detail as { videoId?: unknown } | null) : null;
+      const requestedId = typeof detail?.videoId === 'string' ? parseVideoId(detail.videoId) : null;
+      const context = requestedId
+        ? ({ kind: 'video', videoId: requestedId, playlistId: null } satisfies YouTubeContext)
+        : parseYouTubeContext(location.href);
+      setTargetVideoId(requestedId);
       setHref(location.href);
       setTab(context.kind === 'other' ? 'library' : 'save');
       setCreating(false);
@@ -690,16 +720,13 @@ function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: bool
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
     const frame = requestAnimationFrame(() => panelRef.current?.focus());
-    return () => {
-      cancelAnimationFrame(frame);
-      document.documentElement.style.overflow = previous;
-    };
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
-  const context: YouTubeContext = parseYouTubeContext(href);
+  const context: YouTubeContext = targetVideoId
+    ? { kind: 'video', videoId: targetVideoId, playlistId: null }
+    : parseYouTubeContext(href);
   const playlists = library ? [...library.playlists].sort((a, b) => b.createdAt - a.createdAt) : [];
 
   function close() {
@@ -720,16 +747,9 @@ function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: bool
 
   return (
     <div className="pointer-events-none fixed inset-0 font-sans text-ink">
-      <div
-        aria-hidden="true"
-        onClick={close}
-        className="animate-fade pointer-events-auto absolute inset-0 bg-[var(--overlay)] backdrop-blur-[2px]"
-      />
-
       <aside
         ref={panelRef}
         role="dialog"
-        aria-modal="true"
         aria-labelledby="playstash-panel-title"
         tabIndex={-1}
         onKeyDown={(event) => {
@@ -763,7 +783,7 @@ function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: bool
             first.focus();
           }
         }}
-        className="animate-sheet pointer-events-auto absolute right-0 top-0 flex h-full w-full max-w-[420px] flex-col overflow-hidden border-l border-line bg-canvas text-ink shadow-pop outline-none"
+        className="animate-pop pointer-events-auto absolute bottom-3 right-3 flex h-[calc(100dvh_-_24px)] max-h-[760px] w-[min(420px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-[28px] border border-line bg-canvas text-ink shadow-pop outline-none sm:bottom-4 sm:right-4 sm:h-[calc(100dvh_-_32px)]"
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -773,6 +793,7 @@ function Panel({ showPlayerToolsToggle = false }: { showPlayerToolsToggle?: bool
             </span>
           </div>
           <div className="flex items-center gap-0.5">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <button
               type="button"
               onClick={() => openLibraryAndClosePanel()}
@@ -925,7 +946,7 @@ export default function ContentApp({
   initialTheme: Theme;
   showPlayerToolsToggle?: boolean;
 }) {
-  const theme = usePanelTheme(initialTheme);
+  const { theme, toggleTheme } = usePanelTheme(initialTheme);
   return (
     <div
       className={cx(
@@ -935,7 +956,7 @@ export default function ContentApp({
       data-theme={theme}
     >
       <ToastProvider>
-        <Panel showPlayerToolsToggle={showPlayerToolsToggle} />
+        <Panel theme={theme} onToggleTheme={toggleTheme} showPlayerToolsToggle={showPlayerToolsToggle} />
       </ToastProvider>
     </div>
   );

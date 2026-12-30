@@ -163,7 +163,7 @@
             </h1>
             <p class="hero-lede">
               Playstash turns YouTube videos and public playlists into tidy collections that live in your browser. Save from the
-              page, sort them your way, and sign in to nothing.
+              player or any video's three-dot menu, sort them your way, and sign in to nothing.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="#install">
@@ -198,7 +198,7 @@
                 src="screenshots/youtube-panel.png"
                 width="1440"
                 height="1000"
-                alt="The Playstash side panel open on a YouTube watch page, listing playlists to save the current video to."
+                alt="The Playstash panel open on a YouTube watch page, listing playlists to save the current video to."
               />
             </figure>
             <figure class="shot-popup">
@@ -234,6 +234,7 @@
               <span>Light + dark</span>
               <span>JSON backup built in</span>
               <span>Tampermonkey userscript</span>
+              <span>Stash from video menus</span>
             </div>
             <div class="ticker-group">
               <span>Save without signing in</span>
@@ -243,6 +244,7 @@
               <span>Light + dark</span>
               <span>JSON backup built in</span>
               <span>Tampermonkey userscript</span>
+              <span>Stash from video menus</span>
             </div>
           </div>
         </div>
@@ -260,8 +262,9 @@
                 <div>
                   <h3>Save the video on screen.</h3>
                   <p>
-                    The orange button sits in YouTube's action row, right beside the native controls. Open it to drop the current
-                    video into a playlist, or start a new one on the spot.
+                    The orange Playstash button sits in the YouTube player controls, right before Settings. Open it to drop the
+                    current video into a playlist, or start a new one on the spot. On recommendations, home, search, and playlists,
+                    the three-dot menu on any video or Short card also gets a <strong>Stash</strong> option at the top.
                   </p>
                 </div>
               </li>
@@ -281,7 +284,8 @@
                   <h3>Shape it in the library tab.</h3>
                   <p>
                     Reorder with drag or arrows, filter by title or channel, and hit Play all or Shuffle when it is time to watch.
-                    Your library stays in step across every surface.
+                    The floating panel opens bottom-right with its own theme toggle, and your library stays in step across every
+                    surface.
                   </p>
                 </div>
               </li>
@@ -363,7 +367,10 @@
               </figure>
               <div class="bento-body">
                 <h3>Follows YouTube into the dark.</h3>
-                <p>Light and dark themes stay in sync across YouTube, the toolbar popup, the library, and the userscript.</p>
+                <p>
+                  Light and dark themes stay in sync across YouTube, the toolbar popup, the library, the userscript, and the
+                  floating panel's header toggle.
+                </p>
               </div>
             </article>
 
@@ -416,10 +423,11 @@
                 <h3>Loop and player tools right in the controls.</h3>
                 <p>
                   Player tools are off by default; turn them on with the Player tools switch in the toolbar popup or the
-                  userscript panel footer. The repeat icon then sits before Play/Pause and starts a full-video loop from 0 to
-                  the video length, with the A-B Start/End bar on screen and its switch on. Player tools adds quality lock,
-                  remembered speed, flip and rotate, dimming, Focus mode, and picture-in-picture from the button beside Settings.
-                  Both buttons and every setting also work in Shorts, where settings carry across swipes.
+                  userscript panel footer. The orange Playstash button always sits in the player controls before Settings. The
+                  repeat icon sits before Play/Pause and starts a full-video loop from 0 to the video length, with the A-B
+                  Start/End bar on screen and its switch on. Player tools adds quality lock, remembered speed, flip and rotate,
+                  dimming, Focus mode, and picture-in-picture from the button beside Settings. Both player buttons and every
+                  setting also work in Shorts, where settings carry across swipes.
                 </p>
               </div>
             </article>
@@ -473,7 +481,7 @@
             <div class="install-head">
               <h2 id="install-title" class="section-title">Up and running in under a minute.</h2>
               <p>
-                Grab the build for your browser or userscript manager. No store account needed. Version 1.2.0, free and open
+                Grab the build for your browser or userscript manager. No store account needed. Version 1.3.0, free and open
                 source under the MIT license.
               </p>
             </div>
@@ -511,7 +519,7 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-chrome.zip"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.3.0/playstash-1.3.0-chrome.zip"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
@@ -521,7 +529,7 @@
                 </div>
                 <p class="artifact-note">
                   Also available:
-                  <a href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-chrome.crx" rel="noopener">signed .crx</a>
+                  <a href="https://github.com/herfnem/playstash/releases/download/v1.3.0/playstash-1.3.0-chrome.crx" rel="noopener">signed .crx</a>
                   for policy-managed or advanced installs.
                 </p>
               </article>
@@ -563,7 +571,7 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-firefox.xpi"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.3.0/playstash-1.3.0-firefox.xpi"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
@@ -573,7 +581,7 @@
                 </div>
                 <p class="artifact-note">
                   Or download the
-                  <a href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0-firefox.zip" rel="noopener">.zip archive</a>.
+                  <a href="https://github.com/herfnem/playstash/releases/download/v1.3.0/playstash-1.3.0-firefox.zip" rel="noopener">.zip archive</a>.
                 </p>
               </article>
 
@@ -599,7 +607,7 @@
                 <div class="browser-actions">
                   <a
                     class="btn btn-primary"
-                    href="https://github.com/herfnem/playstash/releases/download/v1.2.0/playstash-1.2.0.user.js"
+                    href="https://github.com/herfnem/playstash/releases/download/v1.3.0/playstash-1.3.0.user.js"
                     rel="noopener"
                   >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download" /></svg>
@@ -675,8 +683,9 @@
                 </span>
               </summary>
               <p class="faq-answer">
-                In this browser profile, through extension storage. It does not sync to a server. Export a JSON backup from the
-                library tab before switching computers or clearing extension data.
+                In this browser profile, through extension storage or YouTube-origin <code>localStorage</code> in the Tampermonkey
+                userscript. It does not sync to a server. Export a JSON backup from the library before switching computers or
+                clearing browser data.
               </p>
             </details>
             <details class="faq-item">
@@ -693,15 +702,30 @@
             </details>
             <details class="faq-item">
               <summary>
+                Where do the Playstash controls appear?
+                <span class="faq-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+                </span>
+              </summary>
+              <p class="faq-answer">
+                On watch pages the orange Playstash button sits in the player control bar before Settings; on playlist pages it sits
+                in the playlist header, and Shorts keep the action-rail button. Video and Short cards on recommendations, home,
+                search, channel pages, and playlist rows also get a <strong>Stash</strong> item at the top of their three-dot menus.
+                Playlist cards and unrelated menus do not. The panel itself floats bottom-right and includes a theme toggle.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
                 Why does Chrome ask for access to youtube.com?
                 <span class="faq-icon" aria-hidden="true">
                   <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
                 </span>
               </summary>
               <p class="faq-answer">
-                The content script draws the panel and action-row button on YouTube pages, and the background script reads public
-                playlist metadata. A single static rule removes the extension Origin header for youtube.com/youtubei/* requests.
-                Playstash requests storage, activeTab, and youtube.com access only; no tabs, cookies, or identity permissions.
+                The content script draws the floating panel, player/action buttons, and Stash menu options on YouTube pages, and
+                the background script reads public playlist metadata. A single static rule removes the extension Origin header for
+                youtube.com/youtubei/* requests. Playstash requests storage, activeTab, and youtube.com access only; no tabs,
+                cookies, or identity permissions.
               </p>
             </details>
             <details class="faq-item">
@@ -713,9 +737,9 @@
               </summary>
               <p class="faq-answer">
                 Yes. Install the self-contained <code>.user.js</code> file in Tampermonkey or another userscript manager that
-                supports <code>@grant none</code>. It includes the same YouTube panel, action buttons, player tools, full library,
-                playlist imports, and backups. Its library is stored in YouTube-origin <code>localStorage</code>, and the full
-                library opens at <code>youtube.com/playstash</code>.
+                supports <code>@grant none</code>. It includes the same floating YouTube panel, player and action buttons,
+                <strong>Stash</strong> menu options, player tools, full library, playlist imports, and backups. Its library is stored
+                in YouTube-origin <code>localStorage</code>, and the full library opens at <code>youtube.com/playstash</code>.
               </p>
             </details>
             <details class="faq-item">
