@@ -31,13 +31,13 @@ A local-first YouTube playlist manager for Chrome and Firefox, plus a Tampermonk
 Prebuilt packages are attached to [GitHub Releases](https://github.com/herfnem/playstash/releases/latest):
 
 - Chrome / Chromium:
-  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.3.2/playstash-1.3.2-chrome.zip) (recommended)
-  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.3.2/playstash-1.3.2-chrome.crx)
+  - [Unpacked archive](https://github.com/herfnem/playstash/releases/download/v1.3.3/playstash-1.3.3-chrome.zip) (recommended)
+  - [Signed CRX](https://github.com/herfnem/playstash/releases/download/v1.3.3/playstash-1.3.3-chrome.crx)
 - Firefox 140+:
-  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.3.2/playstash-1.3.2-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
-  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.3.2/playstash-1.3.2-firefox.zip)
+  - [XPI package](https://github.com/herfnem/playstash/releases/download/v1.3.3/playstash-1.3.3-firefox.xpi) (AMO-signed when signing secrets are configured, otherwise unsigned)
+  - [ZIP archive](https://github.com/herfnem/playstash/releases/download/v1.3.3/playstash-1.3.3-firefox.zip)
 - Tampermonkey userscript:
-  - [Userscript](https://github.com/herfnem/playstash/releases/download/v1.3.2/playstash-1.3.2.user.js)
+  - [Userscript](https://github.com/herfnem/playstash/releases/download/v1.3.3/playstash-1.3.3.user.js)
 For local builds, `pnpm build` writes unpacked extensions to `.output/chrome-mv3/` and `.output/firefox-mv2/`, and the userscript to `dist/playstash.user.js`. `pnpm zip` builds both browsers, packs the Chrome `.crx` with the CRX3 key, creates the Firefox `.xpi`, and copies the userscript into `.output/`.
 
 ### Chrome / Chromium
@@ -166,7 +166,7 @@ Signing secrets and keys:
   ```bash
   gh secret set AMO_JWT_ISSUER -R herfnem/playstash
   gh secret set AMO_JWT_SECRET -R herfnem/playstash
-  gh workflow run release.yml --ref v1.3.2
+  gh workflow run release.yml --ref v1.3.3
   ```
 
 `pages.yml` deploys `docs/` to GitHub Pages on pushes to `main` that touch `docs/`, or by manual dispatch.
@@ -175,9 +175,9 @@ To cut a release:
 
 ```bash
 # bump "version" in package.json, update versioned download links in README.md and docs/index.html
-git tag v1.3.2
+git tag v1.3.3
 git push origin main
-git push origin v1.3.2
+git push origin v1.3.3
 ```
 
 ### Project layout
