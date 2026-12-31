@@ -130,6 +130,9 @@ button:hover { background: #a62a0c; }
 button:active { transform: scale(0.94); }
 button:focus-visible { outline: 2px solid #1f56d6; outline-offset: 2px; }
 svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+:host([data-player]) button { background: none; box-shadow: none; color: #fff; opacity: 0.9; }
+:host([data-player]) button:hover { opacity: 1; }
+:host([data-player]) svg { width: 24px; height: 24px; }
 `;
 
 const FLOATING_BUTTON_CSS = `
@@ -163,10 +166,11 @@ function iconNode(rail = false): SVGElement {
   return playlistMark(rail);
 }
 
-function createActionButton(kind: 'video' | 'playlist', offsetLeft: boolean): HTMLElement {
+function createActionButton(kind: 'video' | 'playlist'): HTMLElement {
   const host = document.createElement('span');
   host.id = 'playstash-action-host';
-  host.style.cssText = `display:inline-flex;align-items:center;align-self:center;flex:0 0 auto;width:40px;height:40px;margin-left:${offsetLeft ? '8px' : '0px'};`;
+  host.style.cssText = `display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 auto;width:${kind === 'video' ? 48 : 40}px;height:40px;`;
+  if (kind === 'video') host.dataset.player = '';
   const shadow = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
   style.textContent = ACTION_BUTTON_CSS;
@@ -176,7 +180,7 @@ function createActionButton(kind: 'video' | 'playlist', offsetLeft: boolean): HT
   const label = kind === 'playlist' ? 'Import playlist to Playstash' : 'Save to Playstash';
   button.setAttribute('aria-label', label);
   button.title = label;
-  button.append(iconNode());
+  button.append(iconNode(kind === 'video'));
   button.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -444,7 +448,7 @@ export async function mountContentUi(css: string): Promise<void> {
       }
       actionHost?.remove();
       // Watch-page buttons need a leading margin; playlist action wrappers already include trailing spacing.
-      actionHost = createActionButton(context.kind, context.kind === 'video');
+      actionHost = createActionButton(context.kind);
       actionKey = key;
       placeActionHost(container, actionHost, context.kind);
       floatingHost?.remove();
