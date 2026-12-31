@@ -52,8 +52,12 @@ function findPlaylist(library: Library, playlistId: string): Playlist {
   return playlist;
 }
 
-function stampAddedAt(videos: readonly Video[], now: number): Video[] {
-  return videos.map((video) => (video.addedAt ? video : { ...video, addedAt: now }));
+function stampAddedAt(videos: readonly Video[], addedAt: number): Video[] {
+  return videos.map((video) => (video.addedAt ? video : { ...video, addedAt }));
+}
+
+function latestAddedAt(videos: readonly Video[]): number {
+  return videos.reduce((latest, video) => Math.max(latest, video.addedAt ?? 0), 0);
 }
 
 function sameOrder(a: readonly string[], b: readonly string[]): boolean {
@@ -123,7 +127,8 @@ export async function addVideo(playlistId: string, video: Video): Promise<'added
       throw new Error(`A playlist can hold up to ${LIMITS.videosPerPlaylist} videos.`);
     }
     const now = Date.now();
-    playlist.videos.push(clean.addedAt ? clean : { ...clean, addedAt: now });
+    const addedAt = clean.addedAt ?? Math.max(now, latestAddedAt(playlist.videos) + 1);
+    playlist.videos.push(clean.addedAt ? clean : { ...clean, addedAt });
     delete playlist.preSortOrder;
     playlist.updatedAt = now;
     return 'added';
@@ -141,7 +146,8 @@ export async function addVideos(playlistId: string, videos: readonly Video[]): P
   return mutateLibrary((draft) => {
     const playlist = findPlaylist(draft, playlistId);
     const now = Date.now();
-    const merged = mergeVideos(playlist.videos, stampAddedAt(videos, now));
+    const addedAt = Math.max(now, latestAddedAt(playlist.videos) + 1);
+    const merged = mergeVideos(playlist.videos, stampAddedAt(videos, addedAt));
     if (merged.added > 0) {
       playlist.videos = merged.videos;
       delete playlist.preSortOrder;

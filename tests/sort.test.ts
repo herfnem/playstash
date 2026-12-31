@@ -74,6 +74,16 @@ describe('sortVideos', () => {
     ]);
   });
 
+  it('keeps original order for videos with the same date added', () => {
+    const sameDay: Video[] = [
+      { videoId: 'aaaaaaaaaaa', title: 'First', channel: 'A', addedAt: 500 },
+      { videoId: 'bbbbbbbbbbb', title: 'Second', channel: 'B', addedAt: 500 },
+      { videoId: 'ccccccccccc', title: 'Third', channel: 'C', addedAt: 500 },
+    ];
+    expect(ids(sortVideos(sameDay, 'date-asc'))).toEqual(['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc']);
+    expect(ids(sortVideos(sameDay, 'date-desc'))).toEqual(['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc']);
+  });
+
   it('does not mutate the input', () => {
     const before = ids(videos);
     sortVideos(videos, 'title-desc');

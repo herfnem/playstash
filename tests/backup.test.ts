@@ -92,6 +92,20 @@ describe('sanitizePlaylist and sanitizeLibrary', () => {
     expect(sanitizePlaylist({ ...playlist, videos, preSortOrder: ['missing', 'dQw4w9WgXcQ'] })?.preSortOrder).toBeUndefined();
   });
 
+  it('backfills missing date-added values for legacy videos without changing list order', () => {
+    const migrated = sanitizePlaylist(
+      {
+        id: 'p1',
+        title: 'Legacy',
+        videos: [video, { ...video, videoId: '9bZkp7q19f0', title: 'Second' }],
+        createdAt: 1000,
+        updatedAt: 1000,
+      },
+      { now: 1000 },
+    );
+    expect(migrated?.videos.map((item) => item.addedAt)).toEqual([1000, 1000]);
+  });
+
   it('returns an empty library for corrupt storage', () => {
     expect(sanitizeLibrary(null)).toEqual({ playlists: [] });
     expect(sanitizeLibrary({ playlists: 'nope' })).toEqual({ playlists: [] });

@@ -200,7 +200,11 @@ function LibraryApp() {
     try {
       const result = await sortPlaylistVideos(playlistId, key);
       if (!result.sorted) {
-        toast.show('Already in that order');
+        if (key.startsWith('date-') && new Set(active.videos.map((video) => video.addedAt ?? 0)).size <= 1) {
+          toast.show('All videos have the same date added');
+        } else {
+          toast.show('Already in that order');
+        }
         return;
       }
       const label = VIDEO_SORT_OPTIONS.find((option) => option.value === key)?.label ?? 'Sorted';

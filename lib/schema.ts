@@ -118,7 +118,9 @@ export function sanitizePlaylist(
       ? raw.sourceUrl
       : undefined;
 
-  const videos = dedupeVideos(Array.isArray(raw.videos) ? raw.videos : []);
+  const videos = dedupeVideos(Array.isArray(raw.videos) ? raw.videos : []).map((video) =>
+    video.addedAt ? video : { ...video, addedAt: createdAt },
+  );
   let preSortOrder: string[] | undefined;
   if (Array.isArray(raw.preSortOrder)) {
     const ids = raw.preSortOrder.filter((id): id is string => typeof id === 'string');
