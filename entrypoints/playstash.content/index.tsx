@@ -101,8 +101,8 @@ button:hover { background: #a62a0c; }
 button:active { transform: scale(0.94); }
 button:focus-visible { outline: 2px solid #1f56d6; outline-offset: 2px; }
 svg { width: 22px; height: 22px; display: block; pointer-events: none; }
-:host([data-player]) button { background: none; box-shadow: none; color: #fff; opacity: 0.9; }
-:host([data-player]) button:hover { opacity: 1; }
+:host([data-player]) button { width: 48px; height: 40px; padding: 4px 0; border-radius: 20px; background: none; box-shadow: none; color: #fff; opacity: 0.9; }
+:host([data-player]) button:hover { background: rgba(255, 255, 255, 0.1) content-box; opacity: 1; }
 :host([data-player]) svg { width: 24px; height: 24px; }
 `;
 
