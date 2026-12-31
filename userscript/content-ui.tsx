@@ -306,6 +306,11 @@ async function resolveInitialTheme(): Promise<Theme> {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+// YouTube sees shadow host, not input, so hotkeys fire while typing
+function isolateKeys(shadow: ShadowRoot): void {
+  for (const type of ['keydown', 'keyup', 'keypress']) shadow.addEventListener(type, (event) => event.stopPropagation());
+}
+
 export async function mountContentUi(css: string): Promise<void> {
   if (document.getElementById('playstash-userscript-panel-host')) return;
   const initialTheme = await resolveInitialTheme();
@@ -314,6 +319,7 @@ export async function mountContentUi(css: string): Promise<void> {
   panelHost.id = 'playstash-userscript-panel-host';
   panelHost.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:block;pointer-events:none;';
   const panelShadow = panelHost.attachShadow({ mode: 'open' });
+  isolateKeys(panelShadow);
   const panelStyle = document.createElement('style');
   panelStyle.textContent = css;
   const panelContainer = document.createElement('div');
@@ -326,6 +332,7 @@ export async function mountContentUi(css: string): Promise<void> {
   const menuHost = document.createElement('playstash-player-menu');
   menuHost.setAttribute('data-player-tools-disabled', 'true');
   const menuShadow = menuHost.attachShadow({ mode: 'open' });
+  isolateKeys(menuShadow);
   const menuStyle = document.createElement('style');
   menuStyle.textContent = `${css}\n:host { position: absolute !important; inset: 0 !important; display: block !important; z-index: 70 !important; pointer-events: none !important; }\n:host([data-player-tools-disabled="true"]) { display: none !important; }`;
   const menuContainer = document.createElement('div');
