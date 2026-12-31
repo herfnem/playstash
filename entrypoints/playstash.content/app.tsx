@@ -21,7 +21,7 @@ import { NewPlaylistInlineForm, PlaylistSaveList, VideoPreviewCard } from '../..
 import { ThemeToggle } from '../../components/theme-toggle';
 import { ToastProvider, useToast } from '../../components/toast';
 import { Button, FormError, Spinner } from '../../components/ui';
-import { cx, errorMessage } from '../../lib/cx';
+import { cx, errorMessage, shadowRootOf } from '../../lib/cx';
 import { PlayerTab } from './player-panel';
 import { formatRelativeTime, formatTotalDuration, pluralize, stripYoutubeSuffix } from '../../lib/format';
 import {
@@ -721,7 +721,17 @@ function Panel({
   useEffect(() => {
     if (!open) return;
     const frame = requestAnimationFrame(() => panelRef.current?.focus());
-    return () => cancelAnimationFrame(frame);
+    const host = shadowRootOf(panelRef.current)?.host;
+    const onPointerDown = (event: PointerEvent) => {
+      if (host && event.composedPath().includes(host)) return;
+      setOpen(false);
+      setCreating(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+    };
   }, [open]);
 
   const context: YouTubeContext = targetVideoId
@@ -761,8 +771,8 @@ function Panel({
           if (event.key !== 'Tab') return;
 
           const panel = panelRef.current;
-          const root = panel?.getRootNode();
-          if (!panel || !(root instanceof ShadowRoot)) return;
+          const root = shadowRootOf(panel);
+          if (!panel || !root) return;
           const focusable = Array.from(
             panel.querySelectorAll<HTMLElement>(
               'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',

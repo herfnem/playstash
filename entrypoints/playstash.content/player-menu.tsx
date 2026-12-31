@@ -14,7 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { LogoMark } from '../../components/logo';
-import { cx } from '../../lib/cx';
+import { cx, shadowRootOf } from '../../lib/cx';
 import { formatClock } from '../../lib/format';
 import { usePlayerToolsEnabled } from '../../lib/use-player-tools-enabled';
 import {
@@ -192,8 +192,7 @@ export function PlayerMenuApp() {
   useEffect(() => {
     if (!open) return;
     const frame = window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
-    const rootNode = panelRef.current?.getRootNode();
-    const host = rootNode instanceof ShadowRoot ? rootNode.host : null;
+    const host = shadowRootOf(panelRef.current)?.host;
 
     const onPointerDown = (event: PointerEvent) => {
       const path = event.composedPath();
