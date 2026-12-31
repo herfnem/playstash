@@ -5,6 +5,7 @@ export interface Video {
   title: string;
   channel: string;
   duration?: number;
+  addedAt?: number;
 }
 
 export interface Playlist {
@@ -13,6 +14,7 @@ export interface Playlist {
   description: string;
   accent: AccentId;
   videos: Video[];
+  preSortOrder?: string[];
   createdAt: number;
   updatedAt: number;
   sourceUrl?: string;

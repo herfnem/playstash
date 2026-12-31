@@ -77,6 +77,21 @@ describe('sanitizePlaylist and sanitizeLibrary', () => {
     expect(result?.sourceUrl).toBeUndefined();
   });
 
+  it('preserves addedAt and valid pre-sort order snapshots', () => {
+    const videos = [
+      { ...video, addedAt: 1_700_000_000_000 },
+      { videoId: '9bZkp7q19f0', title: 'Second', channel: 'YouTube', addedAt: 1_700_000_001_000 },
+    ];
+    const result = sanitizePlaylist({
+      ...playlist,
+      videos,
+      preSortOrder: ['9bZkp7q19f0', 'dQw4w9WgXcQ'],
+    });
+    expect(result?.videos[0].addedAt).toBe(1_700_000_000_000);
+    expect(result?.preSortOrder).toEqual(['9bZkp7q19f0', 'dQw4w9WgXcQ']);
+    expect(sanitizePlaylist({ ...playlist, videos, preSortOrder: ['missing', 'dQw4w9WgXcQ'] })?.preSortOrder).toBeUndefined();
+  });
+
   it('returns an empty library for corrupt storage', () => {
     expect(sanitizeLibrary(null)).toEqual({ playlists: [] });
     expect(sanitizeLibrary({ playlists: 'nope' })).toEqual({ playlists: [] });

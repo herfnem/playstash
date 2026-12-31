@@ -1,6 +1,6 @@
 # Playstash
 
-A local-first YouTube playlist manager for Chrome and Firefox, plus a Tampermonkey userscript. Save videos and public playlists into tidy collections that live in your browser. No account, no sign-in, no cloud.
+A local-first YouTube playlist manager for Chrome and Firefox, plus a Tampermonkey userscript. Save videos and YouTube playlists into tidy collections that live in your browser. No account, no sign-in, no cloud.
 
 [Live site](https://herfnem.github.io/playstash/) · [Releases](https://github.com/herfnem/playstash/releases) · [Issues](https://github.com/herfnem/playstash/issues)
 
@@ -8,12 +8,12 @@ A local-first YouTube playlist manager for Chrome and Firefox, plus a Tampermonk
 
 ## What it does
 
-- **Save from YouTube itself.** On watch pages the orange Playstash button sits in the player control bar just before Settings; on public playlist pages it sits in the playlist header, and in Shorts it appears in the action rail below Remix. The button opens a floating bottom-right panel for saving the current video, importing the current playlist, or browsing your library without leaving YouTube.
+- **Save from YouTube itself.** On watch pages the orange Playstash button sits in the player control bar just before Settings; on playlist pages it sits in the playlist header, and in Shorts it appears in the action rail below Remix. The button opens a floating bottom-right panel for saving the current video, importing the current playlist, or browsing your library without leaving YouTube.
 - **Stash from video and Short menus.** Video and Short cards on recommendations, home, search, channel pages, and playlists get a **Stash** option in their three-dot menu, with the Playstash icon and without needing to scroll the menu. Playlist cards and unrelated menus are left alone.
 - **Save from the toolbar popup.** Open the popup on any video tab to add it to a playlist with one click. If the tab is not a YouTube video, paste a link instead.
 - **Build a local library.** Create, rename, delete, and color-code playlists with cover collages that adapt to 0, 1, 2, 3, or 4+ videos.
-- **Import public YouTube playlists.** Paste a playlist URL or ID and Playstash imports up to 1,000 videos as an editable local copy, keeping the original YouTube title. No OAuth, user API key, or YouTube login is involved.
-- **Play and organize.** Play all or shuffle through YouTube's temporary queue, reorder videos with drag or arrow buttons, filter by title or channel, and undo a removal from the toast.
+- **Import YouTube playlists.** Paste a playlist URL or ID, or open the playlist on YouTube, and add all its videos to a new Playstash playlist or an existing one. Public and unlisted playlists work logged out; private playlists use your existing YouTube session in this browser. Duplicates are skipped, and imports support up to 2,000 videos.
+- **Play and organize.** Play all or shuffle through YouTube's temporary queue, sort by title, channel, duration, or date added, reorder with drag, arrows, or move-to-edge buttons, filter by title or channel, restore the order from before sorting until you manually change the playlist, and undo removals or sorts from the toast.
 - **Tune the player without leaving YouTube.** Player tools are off by default; turn them on with the **Player tools** switch in the toolbar popup, or in the panel footer for the Tampermonkey userscript. Once enabled, on watch pages and playlists, a repeat button sits in the video control bar just before Play/Pause. Clicking it starts a full-video loop from 0 to the video length, with the A-B bar on screen and its switch on. A **Player tools** button sits beside the captions and settings buttons with speed, quality, frame, focus, and picture-in-picture controls. Edit the A-B Start/End bar for shorter loops, lock video quality across videos and playlist playback, remember playback speed, flip or rotate the frame, dim the page, and hide distractions with Focus mode. The same player buttons appear in the Shorts controls on hover, and settings carry across Shorts swipes. The **Player** tab in the Playstash panel mirrors the same controls.
 - **Back up everything.** Export the whole library as JSON and restore it later.
 - **Works in light and dark themes.** The theme syncs across the popup, library tab, and floating YouTube panel, and the panel header has its own theme toggle.
@@ -81,14 +81,14 @@ The userscript keeps its library in YouTube-origin `localStorage` and runs in pa
 - **Shorts:** With Player tools enabled, hover a Short to reveal its controls. The repeat button and Player tools button sit on the left, before and after the Play/Pause and volume controls. Quality lock, speed, loop, flip/rotate, dim, focus, picture-in-picture, and the A-B bar all work on Shorts. Swiping to another Short keeps the saved settings, resets the A-B loop, and hides its bar until you open it again.
 - **Player tools switch:** Open the Playstash toolbar popup (or the userscript panel footer) and use the **Player tools** switch. It is off by default. Turning it off removes the loop and sliders buttons, hides the A-B bar, hides the Player tab in the floating panel, restores playback speed and auto quality, and clears frame, dim, and focus changes.
 - **Full library tab:** Click **Library** in the popup or the arrow button in the panel header. This is where you can edit playlists, reorder videos, filter, delete, and manage backups.
-- **Importing a playlist:** A YouTube watch link is treated as a video. Use a `youtube.com/playlist?list=…` link (or a playlist ID starting with `PL`, `OLAK5uy_`, etc.) in **Import**.
+- **Importing a playlist:** A YouTube watch link is treated as a video. Use a `youtube.com/playlist?list=…` link (or a playlist ID starting with `PL`, `OLAK5uy_`, etc.) in **Import**, or open the playlist on YouTube and use the panel. Pick **New playlist** or **Existing playlist** to add every video; duplicates are skipped when adding to an existing playlist.
 - **Play all / Shuffle:** Playstash opens YouTube's `watch_videos` link, which queues up to 50 videos in a temporary playlist. Shuffle mixes the full playlist before selecting up to 50.
 - **Backup and restore:** The sidebar footer's **Backup & restore** dialog exports every playlist to a single JSON file. Restoring appends playlists with fresh local IDs.
 
 ## How it works
 
 - The library is stored in `browser.storage.local` under `playstash:library:v1`. Popup, library tab, and YouTube pages all subscribe to storage changes, so they update live.
-- The background script talks to YouTube's public InnerTube endpoints through `youtubei.js`. No YouTube cookies or account credentials are used.
+- The background script talks to YouTube's InnerTube endpoints through `youtubei.js`. When `youtube.com` cookies are present, it passes them to `youtubei.js` so private playlists load with the existing browser session; nothing is synced to Playstash servers.
 - YouTube returns `403` to InnerTube requests that carry an extension `Origin` header. In Chrome, a narrow `declarativeNetRequest` rule removes `Origin` only for `www.youtube.com/youtubei/*`. In Firefox, a `webRequest` listener does the same. No other requests are touched.
 - The YouTube UI is rendered into a shadow root, so its Tailwind styles and CSS variables do not leak into YouTube and YouTube's styles do not leak into Playstash. Injected action buttons use their own small shadow roots. The panel floats bottom-right with its own theme toggle.
 - The content script adds **Stash** to video and Short card three-dot menus, matching both YouTube's current list-item menus and legacy menu renderers. It checks the surrounding card and excludes playlist cards, playlist headers, and unrelated menus.
@@ -102,11 +102,12 @@ The userscript keeps its library in YouTube-origin `localStorage` and runs in pa
 | --- | --- |
 | `storage` | Save the library, theme, and settings locally. |
 | `activeTab` | Read the active tab's URL/title after you click the toolbar button, so the popup can offer to save the current video. |
-| `https://www.youtube.com/*` | Load public video/playlist metadata in the background, inject the floating panel, menu item, and player tools, and apply the narrow request-header rule. |
+| `cookies` | Read `youtube.com` session cookies so signed-in imports, including private playlists, authenticate with YouTube. |
+| `https://www.youtube.com/*` | Load video/playlist metadata in the background, inject the floating panel, menu item, and player tools, and apply the narrow request-header rule. |
 | `declarativeNetRequestWithHostAccess` (Chrome) | Remove the extension `Origin` header for InnerTube requests. |
 | `webRequest`, `webRequestBlocking` (Firefox MV2) | Same header adjustment for Firefox. |
 
-Playstash does not request `tabs`, `cookies`, identity, or broad host permissions.
+Playstash does not request `tabs`, identity, or broad host permissions.
 
 ## Tech stack
 
@@ -219,8 +220,8 @@ tests/                               Vitest suites for parsing, schema, backup, 
 
 ## Limits and notes
 
-- Public and unlisted videos/playlists work. Private playlists and videos that require sign-in cannot be read without an account, which is intentional.
-- Playlist imports are capped at 1,000 videos per playlist, and a playlist can hold up to 2,000 videos locally.
+- Public and unlisted playlists work logged out. Private playlists load when you are signed in to YouTube in the same browser profile; Playstash does not store your cookies or send them anywhere else.
+- Playlist imports are capped at 2,000 videos per playlist, matching the local playlist limit. Existing playlists keep their remaining capacity, and extra videos are reported as skipped.
 - YouTube's public endpoints and page markup are not a stable API. If YouTube changes its layout or request rules, the selectors and import logic may need an update.
 - Enforced quality uses YouTube's player API and falls back to the nearest available level below the chosen one. A-B loop resets when the video changes. Focus mode and dimming apply on watch and Shorts pages only.
 - Everything is stored in the current browser profile. Clearing extension data removes the library unless you exported a backup.

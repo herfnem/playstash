@@ -40,12 +40,15 @@ export function sanitizeVideo(raw: unknown): Video | null {
     typeof raw.duration === 'number' && Number.isFinite(raw.duration) && raw.duration > 0
       ? Math.round(raw.duration)
       : undefined;
+  const addedAt =
+    typeof raw.addedAt === 'number' && Number.isFinite(raw.addedAt) && raw.addedAt > 0 ? Math.round(raw.addedAt) : undefined;
 
   return {
     videoId,
     title: cleanText(raw.title, LIMITS.videoTitle) || 'Untitled video',
     channel: cleanText(raw.channel, LIMITS.channel) || 'YouTube',
     ...(duration ? { duration } : {}),
+    ...(addedAt ? { addedAt } : {}),
   };
 }
 
@@ -60,6 +63,34 @@ export function dedupeVideos(rawVideos: readonly unknown[]): Video[] {
     videos.push(video);
   }
   return videos;
+}
+
+export function mergeVideos(
+  existing: readonly Video[],
+  incoming: readonly unknown[],
+  limit: number = LIMITS.videosPerPlaylist,
+): { videos: Video[]; added: number; duplicates: number; full: number } {
+  const videos = existing.slice();
+  const seen = new Set(videos.map((video) => video.videoId));
+  let added = 0;
+  let duplicates = 0;
+  let full = 0;
+  for (const raw of incoming) {
+    const video = sanitizeVideo(raw);
+    if (!video) continue;
+    if (seen.has(video.videoId)) {
+      duplicates += 1;
+      continue;
+    }
+    if (videos.length >= limit) {
+      full += 1;
+      continue;
+    }
+    seen.add(video.videoId);
+    videos.push(video);
+    added += 1;
+  }
+  return { videos, added, duplicates, full };
 }
 
 export function sanitizePlaylist(
@@ -87,12 +118,28 @@ export function sanitizePlaylist(
       ? raw.sourceUrl
       : undefined;
 
+  const videos = dedupeVideos(Array.isArray(raw.videos) ? raw.videos : []);
+  let preSortOrder: string[] | undefined;
+  if (Array.isArray(raw.preSortOrder)) {
+    const ids = raw.preSortOrder.filter((id): id is string => typeof id === 'string');
+    const videoIds = new Set(videos.map((video) => video.videoId));
+    if (
+      ids.length > 0 &&
+      ids.length === videos.length &&
+      new Set(ids).size === ids.length &&
+      ids.every((id) => videoIds.has(id))
+    ) {
+      preSortOrder = ids;
+    }
+  }
+
   return {
     id,
     title,
     description: cleanDescription(raw.description),
     accent,
-    videos: dedupeVideos(Array.isArray(raw.videos) ? raw.videos : []),
+    videos,
+    ...(preSortOrder ? { preSortOrder } : {}),
     createdAt,
     updatedAt,
     ...(sourceUrl ? { sourceUrl } : {}),

@@ -1,21 +1,22 @@
 import { ArrowDown, DownloadSimple, Trash, UploadSimple } from '@phosphor-icons/react';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Dialog } from '../../components/dialog';
+import { ImportDestinationPicker } from '../../components/import-destination';
 import { useToast } from '../../components/toast';
 import { AccentPicker, Button, Field, FormError, Input, Spinner, Textarea } from '../../components/ui';
 import type { AccentId } from '../../lib/accents';
 import { BackupError, makeBackup, parseBackup } from '../../lib/backup';
 import { errorMessage } from '../../lib/cx';
 import { pluralize } from '../../lib/format';
+import { importYouTubePlaylist, type ImportDestination } from '../../lib/import-playlist';
 import {
   addVideo,
   createPlaylist,
   deletePlaylist,
-  importPlaylist as saveImportedPlaylist,
   restoreBackup,
   updatePlaylist,
 } from '../../lib/library';
-import { importPlaylistFromYouTube, resolveVideo } from '../../lib/messages';
+import { resolveVideo } from '../../lib/messages';
 import type { Playlist } from '../../lib/types';
 import { parsePlaylistId, parseVideoId } from '../../lib/youtube';
 
@@ -201,13 +202,16 @@ export function AddVideoDialog({ playlist, onClose }: { playlist: Playlist; onCl
 }
 
 export function ImportPlaylistDialog({
+  playlists,
   onClose,
   onImported,
 }: {
+  playlists: Playlist[];
   onClose: () => void;
   onImported: (playlistId: string) => void;
 }) {
   const [value, setValue] = useState('');
+  const [destination, setDestination] = useState<ImportDestination>({ kind: 'new' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -230,19 +234,18 @@ export function ImportPlaylistDialog({
       inputRef.current?.focus();
       return;
     }
+    if (destination.kind === 'existing' && !playlists.some((playlist) => playlist.id === destination.playlistId)) {
+      setError('Choose a playlist to add to.');
+      return;
+    }
     if (busy) return;
 
     setBusy(true);
     setError('');
     try {
-      const imported = await importPlaylistFromYouTube(input);
-      const playlist = await saveImportedPlaylist(imported);
-      toast.show(
-        imported.truncated
-          ? `Imported the first ${pluralize(playlist.videos.length, 'video')} of “${playlist.title}”`
-          : `Imported “${playlist.title}” · ${pluralize(playlist.videos.length, 'video')}`,
-      );
-      onImported(playlist.id);
+      const outcome = await importYouTubePlaylist(input, destination);
+      toast.show(outcome.message);
+      onImported(outcome.playlist.id);
       onClose();
     } catch (cause) {
       setError(errorMessage(cause, "Couldn't import that playlist."));
@@ -256,7 +259,7 @@ export function ImportPlaylistDialog({
       open
       onClose={onClose}
       title="Import from YouTube"
-      description="Bring in any public playlist as an editable local copy. Public playlists only, and no sign-in is needed."
+      description="Bring every video from a YouTube playlist into a new local playlist or an existing one."
       initialFocusRef={inputRef}
     >
       <form onSubmit={handleSubmit} noValidate>
@@ -280,8 +283,17 @@ export function ImportPlaylistDialog({
           />
         </Field>
         <p id="import-playlist-hint" className="mt-2 text-xs leading-relaxed text-muted">
-          Up to 1,000 videos per playlist. Your YouTube account is never touched.
+          Public, unlisted, and private playlists you can open. Up to 2,000 videos per playlist.
         </p>
+        <div className="mt-4">
+          <ImportDestinationPicker
+            idPrefix="library-import"
+            playlists={playlists}
+            value={destination}
+            onChange={setDestination}
+            disabled={busy}
+          />
+        </div>
         {error ? (
           <div id="import-playlist-error">
             <FormError>{error}</FormError>

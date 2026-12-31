@@ -6,7 +6,7 @@
     <title>Playstash — Keep the good stuff. Skip the feed.</title>
     <meta
       name="description"
-      content="Playstash turns YouTube videos and public playlists into tidy collections that live in your browser. No account, no cloud, no sign-in. Chrome, Firefox, and Tampermonkey."
+      content="Playstash turns YouTube videos and playlists into tidy collections that live in your browser. No account, no cloud, no sign-in. Chrome, Firefox, and Tampermonkey."
     />
     <meta name="theme-color" content="#f3eee4" />
     <link rel="canonical" href="https://herfnem.github.io/playstash/" />
@@ -162,8 +162,8 @@
               </span>
             </h1>
             <p class="hero-lede">
-              Playstash turns YouTube videos and public playlists into tidy collections that live in your browser. Save from the
-              player or any video's three-dot menu, sort them your way, and sign in to nothing.
+              Playstash turns YouTube videos and playlists into tidy collections that live in your browser. Save from the
+              player or any video's three-dot menu, add a playlist to a new or existing shelf, sort them your way, and sign in to nothing.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="#install">
@@ -228,7 +228,7 @@
           <div class="ticker-track">
             <div class="ticker-group">
               <span>Save without signing in</span>
-              <span>Import public playlists</span>
+              <span>Import public or private playlists</span>
               <span>Play all or shuffle</span>
               <span>Covers that fill the frame</span>
               <span>Light + dark</span>
@@ -238,7 +238,7 @@
             </div>
             <div class="ticker-group">
               <span>Save without signing in</span>
-              <span>Import public playlists</span>
+              <span>Import public or private playlists</span>
               <span>Play all or shuffle</span>
               <span>Covers that fill the frame</span>
               <span>Light + dark</span>
@@ -271,10 +271,10 @@
               <li class="step">
                 <span class="step-num" aria-hidden="true">02</span>
                 <div>
-                  <h3>Bring in a public playlist.</h3>
+                  <h3>Bring in a playlist.</h3>
                   <p>
-                    Open any public playlist page and import it as a local copy. The original YouTube title comes along, with up to
-                    1,000 videos per import.
+                    Open a playlist page and add every video to a new local playlist or an existing one. Public, unlisted, and
+                    private playlists work, with up to 2,000 videos per import.
                   </p>
                 </div>
               </li>
@@ -331,8 +331,8 @@
               <div class="bento-body">
                 <h3>A playlist link becomes your playlist.</h3>
                 <p>
-                  Paste a public YouTube playlist URL and get an editable local copy, original title included. No sign-in, up to
-                  1,000 videos per import.
+                  Paste a YouTube playlist URL and add it to a new shelf or an existing one. Public, unlisted, and private
+                  playlists work, with up to 2,000 videos per import.
                 </p>
               </div>
             </article>
@@ -565,7 +565,7 @@
                     <span class="step-text">Click Load Temporary Add-on and choose the downloaded .xpi file.</span>
                   </li>
                   <li>
-                    <span class="step-text">Open a YouTube video or public playlist page to see Playstash.</span>
+                    <span class="step-text">Open a YouTube video or playlist page to see Playstash.</span>
                   </li>
                 </ol>
                 <div class="browser-actions">
@@ -696,8 +696,9 @@
                 </span>
               </summary>
               <p class="faq-answer">
-                Private playlists and videos that require sign-in are out of scope. Public and unlisted playlists linked by URL
-                work, and everything stays login-free.
+                Playlists work public or private. Public and unlisted playlists load logged out; private playlists load when you
+                are signed in to YouTube in the same browser profile. Playstash does not add a login screen or sync cookies
+                anywhere.
               </p>
             </details>
             <details class="faq-item">
@@ -723,9 +724,9 @@
               </summary>
               <p class="faq-answer">
                 The content script draws the floating panel, player/action buttons, and Stash menu options on YouTube pages, and
-                the background script reads public playlist metadata. A single static rule removes the extension Origin header for
-                youtube.com/youtubei/* requests. Playstash requests storage, activeTab, and youtube.com access only; no tabs,
-                cookies, or identity permissions.
+                the background script reads playlist metadata. A single static rule removes the extension Origin header for
+                youtube.com/youtubei/* requests. Playstash requests storage, activeTab, youtube.com host access, and cookies
+                scoped to youtube.com for signed-in playlist imports; no tabs or identity permissions.
               </p>
             </details>
             <details class="faq-item">
@@ -763,7 +764,7 @@
                 </span>
               </summary>
               <p class="faq-answer">
-                Up to 1,000 videos per import, 2,000 videos per local playlist, and 50 videos per YouTube queue. YouTube's page
+                Up to 2,000 videos per import or local playlist, and 50 videos per YouTube queue. YouTube's page
                 markup and endpoints are unofficial and can change, so imports can break if YouTube ships a new layout.
               </p>
             </details>

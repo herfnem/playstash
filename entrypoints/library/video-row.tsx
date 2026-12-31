@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, DotsSixVertical, Play, Trash } from '@phosphor-icons/react';
+import { ArrowDown, ArrowLineDown, ArrowLineUp, ArrowUp, DotsSixVertical, Play, Trash } from '@phosphor-icons/react';
 import type { DragEvent } from 'react';
 import { IconButton } from '../../components/ui';
 import { cx } from '../../lib/cx';
@@ -16,6 +16,8 @@ interface VideoRowProps {
   dropTarget: boolean;
   onPlay: () => void;
   onMove: (direction: -1 | 1) => void;
+  onMoveToStart: () => void;
+  onMoveToEnd: () => void;
   onRemove: () => void;
   onDragStart: (event: DragEvent<HTMLSpanElement>) => void;
   onDragOver: (event: DragEvent<HTMLLIElement>) => void;
@@ -33,6 +35,8 @@ export function VideoRow({
   dropTarget,
   onPlay,
   onMove,
+  onMoveToStart,
+  onMoveToEnd,
   onRemove,
   onDragStart,
   onDragOver,
@@ -111,6 +115,14 @@ export function VideoRow({
 
       <div className="flex w-full items-center justify-end gap-0.5 border-t border-line/70 pt-1.5 sm:w-auto sm:border-0 sm:pt-0">
         <IconButton
+          label={`Move ${video.title} to top`}
+          onClick={onMoveToStart}
+          disabled={!canReorder || index === 0}
+          size="sm"
+        >
+          <ArrowLineUp size={16} weight="bold" />
+        </IconButton>
+        <IconButton
           label={`Move ${video.title} up`}
           onClick={() => onMove(-1)}
           disabled={!canReorder || index === 0}
@@ -125,6 +137,14 @@ export function VideoRow({
           size="sm"
         >
           <ArrowDown size={16} weight="bold" />
+        </IconButton>
+        <IconButton
+          label={`Move ${video.title} to bottom`}
+          onClick={onMoveToEnd}
+          disabled={!canReorder || index === total - 1}
+          size="sm"
+        >
+          <ArrowLineDown size={16} weight="bold" />
         </IconButton>
         <span className="mx-1 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
         <IconButton label={`Remove ${video.title} from playlist`} tone="danger" onClick={onRemove} size="sm">

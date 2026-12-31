@@ -36,7 +36,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --canvas: #f3eee4;
   --surface: #fffdf8;
   --sunken: #ebe4d7;

@@ -121,7 +121,7 @@ export function EmptyLibrary({ onCreate, onImport }: { onCreate: () => void; onI
         <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-xs font-medium text-muted">
           <li className="inline-flex items-center gap-1.5">
             <CheckCircle size={15} weight="bold" className="text-ink-soft" />
-            Import public playlists in one paste
+            Import any playlist in one paste
           </li>
           <li className="inline-flex items-center gap-1.5">
             <CheckCircle size={15} weight="bold" className="text-ink-soft" />

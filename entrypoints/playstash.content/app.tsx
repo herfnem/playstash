@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import { browser } from 'wxt/browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ImportDestinationPicker } from '../../components/import-destination';
 import { LogoMark } from '../../components/logo';
 import { PlaylistCover } from '../../components/playlist-cover';
 import { PlayerToolsToggle } from '../../components/player-tools-toggle';
@@ -24,16 +25,13 @@ import { Button, FormError, Spinner } from '../../components/ui';
 import { cx, errorMessage, shadowRootOf } from '../../lib/cx';
 import { PlayerTab } from './player-panel';
 import { formatRelativeTime, formatTotalDuration, pluralize, stripYoutubeSuffix } from '../../lib/format';
-import {
-  addVideo,
-  importPlaylist as saveImportedPlaylist,
-  removeVideo,
-} from '../../lib/library';
-import { importPlaylistFromYouTube, openLibraryTab, resolveVideo } from '../../lib/messages';
+import { importYouTubePlaylist, type ImportDestination } from '../../lib/import-playlist';
+import { addVideo, removeVideo } from '../../lib/library';
+import { openLibraryTab, resolveVideo } from '../../lib/messages';
 import { THEME_STORAGE_KEY, type Theme } from '../../lib/theme';
 import { useLibrary } from '../../lib/use-library';
 import { usePlayerToolsEnabled } from '../../lib/use-player-tools-enabled';
-import type { ImportedPlaylist, Playlist, Video } from '../../lib/types';
+import type { Playlist, Video } from '../../lib/types';
 import {
   buildQueueUrl,
   MAX_QUEUE_SIZE,
@@ -67,10 +65,6 @@ function pagePlaylistTitle(): string {
   if (meta && meta !== 'YouTube') return meta;
   const fromDocumentTitle = stripYoutubeSuffix(document.title);
   return fromDocumentTitle && fromDocumentTitle !== 'YouTube' ? fromDocumentTitle : '';
-}
-
-function playlistSourceUrl(playlistId: string): string {
-  return `https://www.youtube.com/playlist?list=${playlistId}`;
 }
 
 function openYouTubeTab(url: string): void {
@@ -291,28 +285,23 @@ function PlaylistImportFlow({
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [imported, setImported] = useState<Playlist | null>(null);
+  const [destination, setDestination] = useState<ImportDestination>({ kind: 'new' });
+  const [result, setResult] = useState<Playlist | null>(null);
 
-  const sourceUrl = playlistSourceUrl(playlistId);
-  const existing = playlists.find((playlist) => playlist.sourceUrl === sourceUrl) ?? null;
-  const saved =
-    (imported && (playlists.find((playlist) => playlist.id === imported.id) ?? imported)) || existing;
-  const title = imported?.title || pagePlaylistTitle() || 'YouTube playlist';
+  const title = result?.title || pagePlaylistTitle() || 'YouTube playlist';
 
   async function handleImport() {
     if (busy) return;
+    if (destination.kind === 'existing' && !playlists.some((playlist) => playlist.id === destination.playlistId)) {
+      setError('Choose a playlist to add to.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
-      const sourceTitle = pagePlaylistTitle();
-      const data: ImportedPlaylist = await importPlaylistFromYouTube(playlistId);
-      const playlist = await saveImportedPlaylist({ ...data, title: sourceTitle || data.title });
-      setImported(playlist);
-      toast.show(
-        data.truncated
-          ? `Imported the first ${pluralize(playlist.videos.length, 'video')} of “${playlist.title}”`
-          : `Imported “${playlist.title}” · ${pluralize(playlist.videos.length, 'video')}`,
-      );
+      const outcome = await importYouTubePlaylist(playlistId, destination, { title: pagePlaylistTitle() });
+      setResult(outcome.playlist);
+      toast.show(outcome.message);
     } catch (cause) {
       setError(errorMessage(cause, "Couldn't import that playlist."));
     } finally {
@@ -320,7 +309,7 @@ function PlaylistImportFlow({
     }
   }
 
-  if (saved) {
+  if (result) {
     return (
       <div className="animate-rise rounded-[24px] border border-line bg-surface p-4 shadow-card">
         <div className="flex flex-col items-center text-center">
@@ -328,18 +317,18 @@ function PlaylistImportFlow({
             <CheckCircle size={26} weight="fill" />
           </span>
           <h3 className="mt-3 font-display text-[24px] font-bold leading-tight tracking-[-0.035em]">In your library</h3>
-          <p className="mt-1.5 max-w-[19rem] text-sm font-semibold leading-snug text-ink">{saved.title}</p>
+          <p className="mt-1.5 max-w-[19rem] text-sm font-semibold leading-snug text-ink">{result.title}</p>
           <p className="mt-1 text-xs text-muted">
-            {pluralize(saved.videos.length, 'video')}
-            {saved.videos.length > 0 ? ` · updated ${formatRelativeTime(saved.updatedAt)}` : ''}
+            {pluralize(result.videos.length, 'video')}
+            {result.videos.length > 0 ? ` · updated ${formatRelativeTime(result.updatedAt)}` : ''}
           </p>
         </div>
         <div className="mt-4 grid gap-2">
-          <Button onClick={() => onShowInLibrary(saved.id)}>
+          <Button onClick={() => onShowInLibrary(result.id)}>
             <SquaresFour size={16} weight="bold" />
             View in Playstash
           </Button>
-          <Button variant="secondary" onClick={() => onOpenLibrary(saved.id)}>
+          <Button variant="secondary" onClick={() => onOpenLibrary(result.id)}>
             Open full library
             <ArrowUpRight size={15} weight="bold" />
           </Button>
@@ -376,17 +365,27 @@ function PlaylistImportFlow({
             <LockSimple size={18} weight="bold" />
           </span>
           <div>
-            <h3 className="text-sm font-semibold text-ink">Make a local copy</h3>
+            <h3 className="text-sm font-semibold text-ink">Add all videos</h3>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Import this playlist as an editable collection in Playstash. Public playlists only. No sign-in, and your YouTube
-              account is never touched.
+              Add every video from this YouTube playlist to a new local playlist or an existing one. Public, unlisted, and
+              private playlists you can open work.
             </p>
           </div>
         </div>
 
+        <div className="mt-4">
+          <ImportDestinationPicker
+            idPrefix="panel-import"
+            playlists={playlists}
+            value={destination}
+            onChange={setDestination}
+            disabled={busy}
+          />
+        </div>
+
         <Button className="mt-4 w-full" onClick={() => void handleImport()} disabled={busy || loadingLibrary}>
           {busy ? <Spinner /> : <ArrowDown size={16} weight="bold" />}
-          {busy ? 'Importing videos…' : 'Import this playlist'}
+          {busy ? 'Importing videos…' : 'Add all videos'}
         </Button>
 
         {busy ? (
@@ -398,7 +397,7 @@ function PlaylistImportFlow({
       </div>
 
       <p className="mt-3 px-2 text-center text-[11px] leading-relaxed text-muted">
-        Up to 1,000 videos per playlist. Everything stays in this browser.
+        Up to 2,000 videos per playlist. Everything stays in this browser.
       </p>
     </div>
   );
@@ -412,7 +411,7 @@ function OtherSavePanel({ onBrowse, onOpenLibrary }: { onBrowse: () => void; onO
       </div>
       <h3 className="mt-3.5 font-display text-[23px] font-bold leading-tight tracking-[-0.035em]">Open a video or playlist</h3>
       <p className="mx-auto mt-2 max-w-[19rem] text-xs leading-relaxed text-muted">
-        Playstash appears on YouTube watch pages and public playlist pages. Until then, you can browse what you have already
+        Playstash appears on YouTube watch pages and playlist pages. Until then, you can browse what you have already
         stashed.
       </p>
       <div className="mt-5 flex flex-col gap-2">

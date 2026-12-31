@@ -9,10 +9,11 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'Playstash',
     short_name: 'Playstash',
-    description: 'A local-first YouTube playlist manager. Save videos and public playlists without an account.',
+    description: 'A local-first YouTube playlist manager. Save videos and playlists without an account.',
     permissions: [
       'storage',
       'activeTab',
+      'cookies',
       ...(browser === 'firefox' ? ['webRequest', 'webRequestBlocking'] : ['declarativeNetRequestWithHostAccess']),
     ],
     host_permissions: ['https://www.youtube.com/*'],

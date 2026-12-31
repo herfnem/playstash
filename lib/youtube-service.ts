@@ -1,3 +1,4 @@
+import { browser } from 'wxt/browser';
 import { Innertube, Log } from 'youtubei.js/web';
 import type { ImportedPlaylist, Video } from './types';
 import {
@@ -17,22 +18,57 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const IMPORT_TIMEOUT_MS = 25_000;
 
 let clientPromise: Promise<Innertube> | null = null;
+let authClient: { cookie: string; promise: Promise<Innertube> } | null = null;
 
-function getClient(): Promise<Innertube> {
+function createClient(cookie = ''): Promise<Innertube> {
+  return Innertube.create({
+    retrieve_player: false,
+    generate_session_locally: false,
+    lang: 'en',
+    location: 'US',
+    ...(cookie ? { cookie } : {}),
+    // youtubei.js keeps an unbound fetch reference that throws in service workers.
+    fetch: (input, init) => globalThis.fetch(input, init),
+  });
+}
+
+function getClient(cookie = ''): Promise<Innertube> {
+  if (cookie) {
+    if (authClient?.cookie !== cookie) {
+      const entry = { cookie, promise: createClient(cookie) };
+      entry.promise = entry.promise.catch((error) => {
+        if (authClient === entry) authClient = null;
+        throw error;
+      });
+      authClient = entry;
+    }
+    return authClient.promise;
+  }
   if (!clientPromise) {
-    clientPromise = Innertube.create({
-      retrieve_player: false,
-      generate_session_locally: false,
-      lang: 'en',
-      location: 'US',
-      // youtubei.js keeps an unbound fetch reference that throws in service workers.
-      fetch: (input, init) => globalThis.fetch(input, init),
-    }).catch((error) => {
+    clientPromise = createClient().catch((error) => {
       clientPromise = null;
       throw error;
     });
   }
   return clientPromise;
+}
+
+async function readYoutubeCookie(): Promise<string> {
+  let cookie = '';
+  try {
+    const cookies = await browser.cookies?.getAll({ domain: 'youtube.com' });
+    if (cookies) cookie = cookies.map((item) => `${item.name}=${item.value}`).join('; ');
+  } catch {
+    // Cookie API unavailable (for example in the userscript); fall back to page cookies.
+  }
+  if (!cookie && typeof document !== 'undefined' && /(^|\.)youtube\.com$/.test(location.hostname)) {
+    cookie = document.cookie;
+  }
+  if (cookie && !/(?:^|;\s*)SAPISID=/.test(cookie)) {
+    const fallback = cookie.match(/(?:^|;\s*)(?:__Secure-3PAPISID|__Secure-1PAPISID)=([^;]+)/);
+    if (fallback) cookie = `${cookie}; SAPISID=${fallback[1]}`;
+  }
+  return cookie;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -100,7 +136,7 @@ export async function resolveVideo(input: string): Promise<Video> {
 async function fetchPlaylistPageTitle(playlistId: string): Promise<string> {
   try {
     const response = await withTimeout(
-      fetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=en`, { credentials: 'omit' }),
+      fetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=en`, { credentials: 'include' }),
       REQUEST_TIMEOUT_MS,
       'Playlist title lookup',
     );
@@ -122,7 +158,8 @@ export async function importPlaylist(input: string): Promise<ImportedPlaylist> {
   }
 
   try {
-    const client = await getClient();
+    const cookie = await readYoutubeCookie();
+    const client = await getClient(cookie);
     let page = await withTimeout(client.getPlaylist(playlistId), IMPORT_TIMEOUT_MS, 'Playlist import');
     const info = page.info;
 
@@ -166,7 +203,9 @@ export async function importPlaylist(input: string): Promise<ImportedPlaylist> {
     };
   } catch (error) {
     console.warn('[Playstash] Playlist import failed:', error);
-    throw new Error(friendlyError(error, "Couldn't load that playlist. Make sure it's public and the link is correct."));
+    throw new Error(
+      friendlyError(error, "Couldn't load that playlist. Check the link, or sign in to YouTube in this browser for private playlists."),
+    );
   }
 }
 

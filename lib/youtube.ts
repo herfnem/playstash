@@ -1,7 +1,7 @@
 import type { Video } from './types';
 
 export const MAX_QUEUE_SIZE = 50;
-export const MAX_IMPORT_VIDEOS = 1000;
+export const MAX_IMPORT_VIDEOS = 2000;
 
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{10,}$/;

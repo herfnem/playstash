@@ -1,6 +1,9 @@
 import {
+  ArrowCounterClockwise,
   ArrowDown,
   ArrowUpRight,
+  ArrowsDownUp,
+  CaretDown,
   Clock,
   FilmSlate,
   LockSimple,
@@ -21,8 +24,16 @@ import { Button, IconButton } from '../../components/ui';
 import { nextAccent } from '../../lib/accents';
 import { cx, errorMessage } from '../../lib/cx';
 import { formatRelativeTime, formatTotalDuration, pluralize } from '../../lib/format';
-import { moveVideo, removeVideo, restoreVideo } from '../../lib/library';
+import {
+  moveVideo,
+  removeVideo,
+  restorePreSortOrder,
+  restoreVideo,
+  setVideoOrder,
+  sortPlaylistVideos,
+} from '../../lib/library';
 import { openExternal, openWatch } from '../../lib/navigation';
+import { VIDEO_SORT_OPTIONS, type VideoSortKey } from '../../lib/sort';
 import { useTheme } from '../../lib/theme';
 import { useLibrary } from '../../lib/use-library';
 import { buildQueueUrl, MAX_QUEUE_SIZE } from '../../lib/youtube';
@@ -170,6 +181,52 @@ function LibraryApp() {
     }
   }
 
+  async function handleMoveToEdge(index: number, edge: 'start' | 'end') {
+    if (!active || !activeId) return;
+    const target = edge === 'start' ? 0 : active.videos.length - 1;
+    if (index === target) return;
+    try {
+      await moveVideo(activeId, index, target);
+    } catch (cause) {
+      toast.show(errorMessage(cause, "Couldn't reorder that video."));
+    }
+  }
+
+  async function handleSort(key: VideoSortKey) {
+    if (!active || active.videos.length < 2) return;
+    const playlistId = active.id;
+    setDragIndex(null);
+    setOverIndex(null);
+    try {
+      const result = await sortPlaylistVideos(playlistId, key);
+      if (!result.sorted) {
+        toast.show('Already in that order');
+        return;
+      }
+      const label = VIDEO_SORT_OPTIONS.find((option) => option.value === key)?.label ?? 'Sorted';
+      toast.show(`Sorted: ${label}`, {
+        actionLabel: 'Undo',
+        onAction: () => {
+          void setVideoOrder(playlistId, result.previousIds).catch((cause: unknown) => {
+            toast.show(errorMessage(cause, "Couldn't undo that."));
+          });
+        },
+      });
+    } catch (cause) {
+      toast.show(errorMessage(cause, "Couldn't sort that playlist."));
+    }
+  }
+
+  async function handleRestoreOrder() {
+    if (!activeId) return;
+    try {
+      const restored = await restorePreSortOrder(activeId);
+      toast.show(restored ? 'Restored original order' : 'Original order is no longer available');
+    } catch (cause) {
+      toast.show(errorMessage(cause, "Couldn't restore the original order."));
+    }
+  }
+
   async function handleRemove(videoId: string) {
     if (!active) return;
     const playlistId = active.id;
@@ -208,6 +265,17 @@ function LibraryApp() {
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
     if (overIndex !== index) setOverIndex(index);
+    const container = mainRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const edge = 90;
+    if (event.clientY < rect.top + edge) {
+      const intensity = Math.min((rect.top + edge - event.clientY) / edge, 1);
+      container.scrollBy({ top: -Math.ceil(18 * intensity) });
+    } else if (event.clientY > rect.bottom - edge) {
+      const intensity = Math.min((event.clientY - (rect.bottom - edge)) / edge, 1);
+      container.scrollBy({ top: Math.ceil(18 * intensity) });
+    }
   }
 
   function handleDrop(event: DragEvent<HTMLLIElement>, index: number) {
@@ -537,7 +605,7 @@ function LibraryApp() {
                 </section>
 
                 <section aria-labelledby="video-list-heading" className="mt-9 border-t border-line pt-5 sm:mt-11">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-3 rounded-2xl border border-line bg-canvas/95 px-3 py-2.5 shadow-card backdrop-blur sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-baseline gap-2.5">
                       <h2 id="video-list-heading" className="eyebrow text-ink-soft">
                         Videos
@@ -548,21 +616,66 @@ function LibraryApp() {
                     </div>
 
                     {active.videos.length > 0 ? (
-                      <div className="flex items-center gap-3">
-                        <span className="hidden text-xs text-muted md:inline">
+                      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                        <span className="hidden max-w-[15rem] text-right text-[11px] leading-snug text-muted xl:inline">
                           {normalizedVideoQuery
                             ? 'Clear the filter to reorder.'
                             : active.videos.length > 1
-                              ? 'Drag rows or use the arrows to reorder.'
+                              ? 'Drag rows, use arrows, or sort the list.'
                               : ''}
                         </span>
-                        <div className="relative w-full sm:w-60">
-                          <MagnifyingGlass
-                            size={15}
-                            weight="bold"
+                        {active.preSortOrder?.length ? (
+                          <button
+                            type="button"
+                            onClick={() => void handleRestoreOrder()}
+                            title="Restore the order from before sorting"
+                            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-medium text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+                          >
+                            <ArrowCounterClockwise size={14} weight="bold" />
+                            Restore order
+                          </button>
+                        ) : null}
+                        <div className="relative w-full sm:w-36">
+                          <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
-                          />
+                            className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted"
+                          >
+                            <ArrowsDownUp size={15} weight="bold" />
+                          </span>
+                          <select
+                            aria-label="Sort playlist"
+                            title={normalizedVideoQuery ? 'Clear the filter to sort' : 'Sort playlist'}
+                            value=""
+                            disabled={active.videos.length < 2 || normalizedVideoQuery.length > 0}
+                            onChange={(event) => {
+                              const key = event.target.value as VideoSortKey;
+                              if (key) void handleSort(key);
+                            }}
+                            className="h-9 w-full appearance-none rounded-full border border-line bg-surface pl-9 pr-9 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand disabled:cursor-not-allowed disabled:opacity-45"
+                          >
+                            <option value="" disabled>
+                              Sort
+                            </option>
+                            {VIDEO_SORT_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted"
+                          >
+                            <CaretDown size={13} weight="bold" />
+                          </span>
+                        </div>
+                        <div className="relative w-full sm:w-56">
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted"
+                          >
+                            <MagnifyingGlass size={15} weight="bold" />
+                          </span>
                           <input
                             value={videoQuery}
                             onChange={(event) => {
@@ -572,7 +685,7 @@ function LibraryApp() {
                             }}
                             placeholder="Filter videos"
                             aria-label="Filter videos in this playlist"
-                            className="h-9 w-full rounded-full border border-line bg-surface pl-9 pr-8 text-xs text-ink placeholder:text-muted transition-colors hover:border-line-strong focus:border-brand"
+                            className="h-9 w-full rounded-full border border-line bg-surface pl-9 pr-9 text-xs text-ink placeholder:text-muted transition-colors hover:border-line-strong focus:border-brand"
                           />
                           {videoQuery ? (
                             <button
@@ -596,7 +709,7 @@ function LibraryApp() {
                       </div>
                       <h3 className="mt-4 font-display text-2xl font-bold tracking-[-0.035em]">This shelf is empty</h3>
                       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-                        Add a YouTube video by link, or bring in a public playlist in one go.
+                        Add a YouTube video by link, or bring in a playlist in one go.
                       </p>
                       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                         <Button onClick={() => setModal({ kind: 'add-video', playlistId: active.id })}>
@@ -635,6 +748,8 @@ function LibraryApp() {
                             dropTarget={dragIndex !== null && overIndex === index && dragIndex !== index}
                             onPlay={() => void openWatch(video.videoId)}
                             onMove={(direction) => void handleMove(index, direction)}
+                            onMoveToStart={() => void handleMoveToEdge(index, 'start')}
+                            onMoveToEnd={() => void handleMoveToEdge(index, 'end')}
                             onRemove={() => void handleRemove(video.videoId)}
                             onDragStart={(event) => handleDragStart(event, index)}
                             onDragOver={(event) => handleDragOver(event, index)}
@@ -677,7 +792,9 @@ function LibraryApp() {
         <AddVideoDialog playlist={modalPlaylist} onClose={() => setModal(null)} />
       ) : null}
 
-      {modal?.kind === 'import' ? <ImportPlaylistDialog onClose={() => setModal(null)} onImported={handleImported} /> : null}
+      {modal?.kind === 'import' ? (
+        <ImportPlaylistDialog playlists={playlists} onClose={() => setModal(null)} onImported={handleImported} />
+      ) : null}
 
       {modal?.kind === 'delete' && modalPlaylist ? (
         <DeletePlaylistDialog playlist={modalPlaylist} onClose={() => setModal(null)} onDeleted={() => setModal(null)} />
