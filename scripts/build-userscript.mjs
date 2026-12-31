@@ -8,6 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const outDir = path.join(root, 'dist');
 const outFile = path.join(outDir, 'playstash.user.js');
+const icon = await readFile(path.join(root, 'public/icon/96.png'), 'base64');
 
 const result = await build({
   configFile: false,
@@ -51,6 +52,7 @@ const metadata = `// ==UserScript==
 // @namespace    https://github.com/herfnem/playstash
 // @version      ${pkg.version}
 // @description  ${pkg.description}
+// @icon         data:image/png;base64,${icon}
 // @match        https://www.youtube.com/*
 // @run-at       document-start
 // @grant        none
